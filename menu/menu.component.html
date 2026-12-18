@@ -1,0 +1,36 @@
+<div class="dm-shell" [class.dm-night]="dark()">
+  <ul class="dm-list" [attr.aria-label]="label()" [attr.data-layout]="layout()" [attr.data-size]="size()">
+    @for (item of items(); track item.id) {
+      <li>
+        @if (item.children?.length && !item.disabled) {
+          <details open>
+            <summary>
+              @if (item.icon) {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
+              }
+              {{ item.label }}
+            </summary>
+            <ul>
+              @for (child of item.children; track child.id) {
+                <li>
+                  <button type="button" [disabled]="!!child.disabled" [attr.aria-pressed]="selected()===child.id" (click)="selected.set(child.id)">
+                    {{ child.label }}
+                    @if (child.badge) { <span>{{ child.badge }}</span> }
+                  </button>
+                </li>
+              }
+            </ul>
+          </details>
+        } @else {
+          <button type="button" [disabled]="!!item.disabled" [attr.aria-pressed]="selected()===item.id" (click)="selected.set(item.id)">
+            @if (item.icon) {
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
+            }
+            {{ item.label }}
+            @if (item.badge) { <span>{{ item.badge }}</span> }
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</div>

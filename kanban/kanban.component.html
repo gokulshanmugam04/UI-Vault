@@ -1,0 +1,35 @@
+<div class="kb-board" role="group" aria-label="Kanban board" (dragend)="end()">
+  @for (col of columns(); track col.title; let c = $index) {
+    <div class="kb-column" [class.kb-over]="over===c" (dragover)="hover($event,c)" (drop)="drop($event,c)">
+      <div class="kb-head" draggable="true" (dragstart)="start($event,c,-1)">
+        <div class="kb-title">{{ col.title }} <span>{{ col.cards.length }}</span>
+          <select [attr.aria-label]="'Move column '+col.title" [value]="c" (change)="move(c,-1,+$any($event.target).value)">
+            @for (target of columns(); track $index) {
+              <option [value]="$index" [selected]="$index===c">{{ $index+1 }}</option>
+            }
+          </select>
+        </div>
+        <div class="kb-desc">{{ col.description }}</div>
+      </div>
+      @for (card of col.cards; track card.id; let i = $index) {
+        <div class="kb-card" draggable="true" (dragstart)="start($event,c,i)" (drop)="drop($event,c,i)">
+          <div class="kb-title">{{ card.title }}</div>
+          <div class="kb-progress">
+            <progress [value]="card.progress" max="100" [attr.aria-label]="card.title"></progress>
+            {{ card.progress }}%
+          </div>
+          <div class="kb-meta">
+            <span [title]="card.owner" [attr.aria-label]="card.owner">{{ initials(card.owner) }}</span>
+            <select [attr.aria-label]="'Move '+card.title" [value]="c" (change)="move(c,i,+$any($event.target).value)">
+              @for (target of columns(); track $index) {
+                <option [value]="$index" [selected]="$index===c">{{ target.title }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      } @empty {
+        <div class="kb-empty">Drop a card here</div>
+      }
+    </div>
+  }
+</div>

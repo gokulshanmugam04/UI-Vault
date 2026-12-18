@@ -1,0 +1,23 @@
+<div class="ss-wrap" tabindex="0" role="region" aria-label="Team standings">
+  <table class="ss-table">
+    <thead><tr>
+      @for (col of columns; track col.key) {
+        <th scope="col" [attr.aria-sort]="key() === col.key ? (direction() === 1 ? 'ascending' : 'descending') : null">
+          <button type="button" (click)="sort(col.key)">{{ col.label }}
+            <span aria-hidden="true">{{ key() !== col.key ? '↕' : direction() === 1 ? '↑' : '↓' }}</span>
+          </button>
+        </th>
+      }
+    </tr></thead>
+    <tbody>
+      @for (row of rows(); track row.email) {
+        <tr>
+          <td><div class="ss-person"><span aria-hidden="true">{{ row.name.charAt(0) }}</span>
+            <div>{{ row.name }}<small>{{ row.email }}</small></div></div></td>
+          <td>{{ row.rank }}</td><td>{{ row.max }}</td>
+          <td><span class="ss-state" [attr.data-status]="row.status">{{ row.status }}</span></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

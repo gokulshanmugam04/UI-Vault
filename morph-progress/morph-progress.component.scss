@@ -1,0 +1,21 @@
+.mp { --ink:var(--mp-accent,#563bf1); --rail:var(--mp-track,#e4e5eb); display:grid; gap:24px; min-width:0; container-type:inline-size }
+.mp-row,.mp-actions { display:flex; align-items:center; gap:min(2cqw,12px) }
+.mp-row { padding:7px; margin:-7px; overflow:auto }
+.mp-dot { display:grid; place-items:center; position:relative; flex:none; width:clamp(30px,11cqw,40px); aspect-ratio:1; box-sizing:border-box; border:2px solid var(--rail); border-radius:50%; color:var(--mp-muted,#697184); font:600 14px system-ui; transition:background .24s,border-color .24s,box-shadow .35s }
+.mp-dot.done { color:var(--mp-on-accent,white); background:var(--ink); border-color:var(--ink); box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 12%,transparent); animation:mp-pop .4s }
+.mp-dot span,.mp-dot svg { position:absolute; transition:transform .3s,opacity .18s }
+.mp-dot svg,.mp-dot.done span { opacity:0; transform:scale(.3) rotate(-35deg) }
+.mp-dot.done svg { opacity:1; transform:none }
+.mp-dot path { stroke-dasharray:20; stroke-dashoffset:20; transition:stroke-dashoffset .28s .1s }
+.mp-dot.done path { stroke-dashoffset:0 }
+.mp-bar { flex:1; min-width:8px; height:4px; background:var(--rail); border-radius:4px }
+.mp-bar::before { content:""; display:block; height:100%; border-radius:inherit; background:var(--ink); transform:scaleX(0); transform-origin:left; transition:transform .38s ease }
+.mp-bar:dir(rtl)::before { transform-origin:right }
+.mp-bar.done::before { transform:scaleX(1); transition-delay:.1s }
+.mp-actions { justify-content:flex-end }
+.mp-actions button { border:none; background:transparent; color:inherit; font:500 15px system-ui; padding:7px 16px; border-radius:5px; cursor:pointer }
+.mp-actions button:last-child { background:var(--mp-button,#101015); color:var(--mp-button-text,white) }
+.mp-actions button:disabled { opacity:.45; cursor:default }
+.mp-actions button:enabled:hover { opacity:.78 }
+@keyframes mp-pop { 35% { transform:scale(.86) } 70% { transform:scale(1.09) } }
+@media(prefers-reduced-motion:reduce) { .mp *,.mp *::before { animation:none!important; transition:none!important } }

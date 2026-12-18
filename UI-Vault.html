@@ -1,0 +1,939 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI Vault · Angular 19</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8fb;color:#1c2032;font:14px system-ui}header,.line,nav,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:white;padding:18px 5%;border-bottom:1px solid #e2e4ee}strong{font-size:19px;letter-spacing:-.6px}i{background:#553bf2;color:white;border-radius:10px;padding:9px 11px;font:bold 16px system-ui}small{color:#656b81}main{width:min(1020px,92%);margin:42px auto}h1{font-size:clamp(24px,5vw,36px);letter-spacing:-1.3px;margin:8px 0 22px}b{color:#563bf1;font-size:11px;letter-spacing:1.6px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #dfe1ec;border-radius:8px;padding:9px 13px;max-width:100%}button{cursor:pointer}button:hover{border-color:#6446ed}button.active{background:#eeeaff;color:#5033c7;border-color:transparent}section{background:white;border:1px solid #e2e4ee;border-radius:15px;overflow:hidden;margin-bottom:30px}nav,.line,form{padding:16px 20px}.push{margin-left:auto}article{background:radial-gradient(#dcdfea .85px,transparent 1px) 0 0/16px 16px,#f8f9fc;padding:clamp(14px,5vw,62px) 12px;border-block:1px solid #e2e4ee}.mp{background:white;padding:clamp(16px,4vw,32px);margin:auto;max-width:664px;border-radius:9px;box-shadow:0 7px 20px #18204a16}.slot{display:grid;place-content:center;text-align:center;gap:6px;height:170px;background:#f5f6fa;border:2px dashed #e3e5ee;border-radius:9px}.dark{background:#202233}.dark .mp{background:#303348;color:white;--mp-muted:#ccd0e0;--mp-track:#565c75;--mp-button:white;--mp-button-text:#161829}.dark .slot{background:#25283b;border-color:#454860}.dark small{color:#ced2e6}pre{overflow:auto;max-height:470px;padding:22px;background:#17192b;color:#dddfff;line-height:1.6;margin:0}a{color:#5238c9;overflow-wrap:anywhere}form input{flex:1;min-width:150px}form button{background:#553bf2;color:white}h2{letter-spacing:-.5px}.line+.line{border-top:1px solid #eee}input[type=color]{padding:2px;width:40px;height:34px}label{display:flex;gap:8px;align-items:center}
+.mp { --ink:var(--mp-accent,#563bf1); --rail:var(--mp-track,#e4e5eb); display:grid; gap:24px; min-width:0; container-type:inline-size }
+.mp-row,.mp-actions { display:flex; align-items:center; gap:min(2cqw,12px) }
+.mp-row { padding:7px; margin:-7px; overflow:auto }
+.mp-dot { display:grid; place-items:center; position:relative; flex:none; width:clamp(30px,11cqw,40px); aspect-ratio:1; box-sizing:border-box; border:2px solid var(--rail); border-radius:50%; color:var(--mp-muted,#697184); font:600 14px system-ui; transition:background .24s,border-color .24s,box-shadow .35s }
+.mp-dot.done { color:var(--mp-on-accent,white); background:var(--ink); border-color:var(--ink); box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 12%,transparent); animation:mp-pop .4s }
+.mp-dot span,.mp-dot svg { position:absolute; transition:transform .3s,opacity .18s }
+.mp-dot svg,.mp-dot.done span { opacity:0; transform:scale(.3) rotate(-35deg) }
+.mp-dot.done svg { opacity:1; transform:none }
+.mp-dot path { stroke-dasharray:20; stroke-dashoffset:20; transition:stroke-dashoffset .28s .1s }
+.mp-dot.done path { stroke-dashoffset:0 }
+.mp-bar { flex:1; min-width:8px; height:4px; background:var(--rail); border-radius:4px }
+.mp-bar::before { content:""; display:block; height:100%; border-radius:inherit; background:var(--ink); transform:scaleX(0); transform-origin:left; transition:transform .38s ease }
+.mp-bar:dir(rtl)::before { transform-origin:right }
+.mp-bar.done::before { transform:scaleX(1); transition-delay:.1s }
+.mp-actions { justify-content:flex-end }
+.mp-actions button { border:none; background:transparent; color:inherit; font:500 15px system-ui; padding:7px 16px; border-radius:5px; cursor:pointer }
+.mp-actions button:last-child { background:var(--mp-button,#101015); color:var(--mp-button-text,white) }
+.mp-actions button:disabled { opacity:.45; cursor:default }
+.mp-actions button:enabled:hover { opacity:.78 }
+@keyframes mp-pop { 35% { transform:scale(.86) } 70% { transform:scale(1.09) } }
+@media(prefers-reduced-motion:reduce) { .mp *,.mp *::before { animation:none!important; transition:none!important } }
+
+.ct-scroll { overflow-x:auto; padding:6px; }
+.ct-group {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  gap:4px;
+  width:max-content;
+  margin:auto;
+}
+.ct-group::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 auto 0 0;
+  width:var(--chip-width, 0px);
+  transform:translateX(var(--chip-left, 0px));
+  border-radius:999px;
+  background:var(--chip-accent, linear-gradient(to right,#7c3aed,#4f46e5));
+  transition:transform 420ms cubic-bezier(.22,1.25,.36,1),width 320ms ease;
+}
+.ct-group button {
+  font:inherit;
+  font-size:14px;
+  font-weight:500;
+  line-height:20px;
+  white-space:nowrap;
+  padding:6px 12px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--chip-text,#cbd5e1);
+  cursor:pointer;
+  transition:background-color 160ms,color 160ms;
+}
+.ct-group button[aria-checked="true"] { color:var(--chip-on-accent,white); }
+.ct-group button[aria-checked="false"]:hover { background:var(--chip-hover,#334155); }
+.ct-group button:focus-visible { outline:2px solid var(--chip-text,#cbd5e1); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) {
+  .ct-group::before,.ct-group button { transition:none; }
+}
+@media (forced-colors:active) {
+  .ct-group button[aria-checked="true"] { text-decoration:underline; }
+}
+
+#chips article{display:grid;place-items:center;background:#0f172a;min-height:240px}
+#chips article.light{background:#f8fafc;--chip-text:#334155;--chip-hover:#e2e8f0}
+.ct-scroll{width:100%;min-width:0}
+
+[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1400px;margin:auto;min-height:calc(100vh - 78px)}
+aside{background:white;border-right:1px solid #e2e4ee;padding:36px 16px}
+aside nav{display:grid;padding:0;gap:5px}
+aside h2{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#696f83;margin:0 12px 14px}
+aside button,.tools button{display:flex;align-items:center;gap:9px;font-weight:550}
+aside button{width:100%;border:0;text-align:left;padding:12px 10px}
+aside button:hover,.tools button:hover{background:#f5f4fc}
+aside button.active{background:#eeebff;color:#5033c7}
+aside output{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+#catalog{display:grid;gap:5px}
+#catalog button{align-items:baseline;font-size:13px}
+#catalog span{overflow-wrap:anywhere}
+#catalog small{font-size:11px;font-weight:500}
+#catalog em,#markName{display:block;font-style:normal;font-size:12px;color:#6648ba;margin-top:5px;overflow-wrap:anywhere}
+#catalog svg{flex-shrink:0;width:15px;height:15px;margin-left:auto;fill:#ffbd33;color:#a06200;align-self:center}
+#collection{border-top:1px solid #e6e8ef;padding-top:24px;margin-top:24px}
+main{min-width:0}
+.heading,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.heading{justify-content:space-between;margin:8px 0 22px}
+h1{margin:0}
+.tools button{font-size:13px}
+#star[aria-pressed=true] svg{fill:#ffbf36;color:#a06200}
+#markEdit.marked svg{fill:#6544dc;color:#6544dc}
+#markName{font-size:14px;margin:0 0 20px}
+dialog{width:min(390px,92%);border:0;border-radius:16px;color:inherit;padding:24px;box-shadow:0 12px 50px #19103830}
+dialog::backdrop{background:#17192b70}
+dialog h2{margin-top:0}
+#markForm{padding:0;gap:10px}
+#markForm label{display:grid;width:100%}
+#markForm input{width:100%;min-width:0}
+#markForm button[type=button]{background:white;color:#373d50}
+#markForm #clearMark{color:#b02540}
+#empty{padding:30px}
+#empty h1{font-size:25px}
+#storageWarning{color:#9f3224}
+@media(max-width:820px){
+.shell{display:block}
+aside{padding:18px 4%;border-bottom:1px solid #e2e4ee}
+aside nav,#catalog{display:flex;flex-wrap:wrap}
+aside nav button,#catalog button{width:auto;font-size:12px;gap:5px;padding:9px}
+aside h2{display:none}
+#catalog{margin-top:10px;padding-top:10px;border-top:1px solid #eee}
+main{margin:24px auto}
+}
+
+.sn-list {
+  position:var(--sn-position,fixed);
+  z-index:var(--sn-layer,1000);
+  top:12px; right:12px;
+  width:min(320px,calc(100% - 24px));
+  max-height:calc(100% - 24px);
+  overflow:auto;
+  display:grid;
+  gap:8px;
+  pointer-events:none;
+}
+.sn-toast {
+  display:flex; align-items:center; gap:10px;
+  padding:12px 10px 12px 16px;
+  font:500 14px/1.4 system-ui;
+  color:var(--sn-text,white);
+  background:var(--sn-accent,#5145cd);
+  border-radius:8px;
+  pointer-events:auto;
+  animation:sn-enter .36s cubic-bezier(.2,.85,.3,1) both;
+}
+.sn-toast span { flex:1; overflow-wrap:anywhere }
+.sn-toast button {
+  padding:0; border:none; color:inherit; background:transparent;
+  width:30px; height:30px; font:22px/1 system-ui; cursor:pointer; border-radius:5px;
+}
+.sn-toast button:hover { background:#ffffff25 }
+.sn-toast button:focus-visible { outline:2px solid currentColor }
+.sn-toast.sn-out { animation:sn-leave .2s ease-in both }
+@keyframes sn-enter { from { transform:translateX(105%); opacity:0 } }
+@keyframes sn-leave { to { transform:translateX(105%); opacity:0 } }
+@media(prefers-reduced-motion:reduce) {
+  .sn-toast,.sn-toast.sn-out { animation:none }
+  .sn-toast.sn-out { opacity:0 }
+}
+.ss-wrap { overflow:auto; border-radius:12px; border:1px solid #94a3b844; background:var(--ss-bg,white); color:var(--ss-color,#1e293b) }
+.ss-table { border-collapse:collapse; width:100%; font:500 14px system-ui; white-space:nowrap; text-align:left }
+.ss-table th { background:#94a3b816 }
+.ss-table :is(th,td) { padding:14px 16px; border-bottom:1px solid #94a3b82b }
+.ss-table button { font:600 13px system-ui; color:inherit; background:none; border:0; padding:4px 0; cursor:pointer }
+.ss-table th[aria-sort] button { color:var(--ss-active,#6241c8) }
+.ss-table th span { margin-left:4px }
+.ss-person { display:flex; align-items:center; gap:12px }
+.ss-person>span { display:grid; place-items:center; border-radius:50%; background:#e9e4ff; color:#5832ae; width:36px; height:36px; font-weight:700 }
+.ss-person small { display:block; font-weight:400; color:inherit; opacity:.74; margin-top:3px }
+.ss-state { font-size:12px; padding:5px 10px; border-radius:20px; background:#edf1f7; color:#475569 }
+.ss-state[data-status=online] { background:#d1fae5; color:#065f46 }
+.ss-state[data-status=pending] { background:#fff0c2; color:#854d0e }
+.ss-state::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; margin-right:6px; vertical-align:middle }
+.st-toggle {
+  display:grid; grid-template-columns:1fr 1fr; position:relative; isolation:isolate;
+  width:min(230px,100%); padding:5px; box-sizing:border-box; margin:auto;
+  border-radius:40px; background:#e2e8f0; color:#475569;
+  transition:background .3s;
+}
+.st-toggle.st-dark { background:#334155; color:#d1d9e6 }
+.st-toggle::before {
+  content:""; position:absolute; inset:5px auto 5px 5px; width:calc(50% - 5px);
+  background:white; box-shadow:0 2px 6px #0f172a22; z-index:-1; border-radius:40px;
+  transition:transform .35s cubic-bezier(.22,1.18,.36,1),background .3s;
+}
+.st-toggle.st-dark::before { transform:translateX(100%); background:#0f172a }
+.st-toggle:dir(rtl)::before { right:5px; left:auto }
+.st-toggle.st-dark:dir(rtl)::before { transform:translateX(-100%) }
+.st-toggle button {
+  display:flex; align-items:center; justify-content:center; gap:7px; padding:12px 4px;
+  background:transparent; border:0; color:inherit; font:600 14px system-ui; cursor:pointer;
+  border-radius:40px;
+}
+.st-toggle svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round }
+.st-toggle button[aria-pressed=true] { color:#111827 }
+.st-toggle.st-dark button[aria-pressed=true] { color:white }
+@media(prefers-reduced-motion:reduce){.st-toggle,.st-toggle::before {transition:none}}
+
+.added article{padding:24px 12px;transition:background-color .3s}
+.frame{position:relative;margin:auto;min-height:300px;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;--sn-position:absolute;--sn-layer:1}
+#notify{justify-self:center;background:#5145cd;color:white;border:none;padding:12px 20px;font-weight:600}
+#notify:hover{background:#4234ba}
+.sn-list{overflow-x:hidden}
+.dark .ss-wrap{--ss-bg:#292d41;--ss-color:white;--ss-active:#c4b5fd}
+#slider-toggle article:not(.dark){background:#f1f5f9}
+@media(prefers-reduced-motion:reduce){.added article{transition:none}}
+.si {
+  --paper:#fff; --wash:#f9fafb; --line:#e5e7eb; --ink:#111827; --sub:#525d6c;
+  --selected:#eef2ff; --accent:#4338ca;
+  container-type:inline-size; font:13px/1.4 system-ui,sans-serif; color:var(--ink);
+}
+.si.si-night {
+  color-scheme:dark; --paper:#111827; --wash:#090f1d; --line:#30394a;
+  --ink:#f1f5f9; --sub:#b5c1d3; --selected:#242e55; --accent:#c7d2fe;
+}
+.si * { box-sizing:border-box }
+.si-layout { display:grid; grid-template-columns:18% minmax(0,1fr); background:var(--wash); min-height:570px }
+.si-rail { padding:12px 10px; background:var(--paper); border-right:1px solid var(--line) }
+.si button { display:flex; align-items:center; gap:8px; border:0; background:none; color:var(--sub); cursor:pointer; padding:7px 10px; font:inherit; border-radius:6px }
+.si button:hover:not(:disabled),.si tbody tr:hover { background:var(--selected) }
+.si-rail button { width:100%; margin-bottom:3px }
+.si-rail button[aria-pressed=true] { background:var(--selected); color:var(--accent); font-weight:600 }
+.si-rail span:not([data-dot]) { margin-left:auto; padding:2px 7px; font-size:11px; background:var(--wash); border-radius:20px }
+.si-label { text-transform:uppercase; color:var(--sub); font-size:11px; margin:24px 10px 6px }
+.si [data-dot] { width:8px; height:8px; border-radius:50%; background:#f43f5e }
+.si [data-dot=Bug] { background:#f59e0b }
+.si [data-dot=Onboarding] { background:#10b981 }
+.si-head { background:var(--paper); border-bottom:1px solid var(--line); padding:14px 22px }
+.si-top,.si-foot,.si-filters { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.si-top strong { font-size:17px; letter-spacing:-.4px }
+.si-top input { margin-left:auto; width:174px; font:12px system-ui; color:inherit; background:var(--paper); border:1px solid var(--line); padding:7px 10px; border-radius:6px }
+.si-filters { margin-top:10px; gap:4px }
+.si-filters button { font-size:12px; padding:5px 10px }
+.si .si-filters button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+.si-content { padding:22px }
+.si-box { overflow:auto; border:1px solid var(--line); border-radius:7px; background:var(--paper) }
+.si table { width:100%; text-align:left; border-collapse:collapse; color:var(--sub); font:inherit }
+.si th,.si td { padding:11px 14px; white-space:nowrap }
+.si th { font-size:12px; font-weight:500; background:var(--wash) }
+.si td { border-top:1px solid var(--line) }
+.si td:first-child { width:40%; min-width:185px; white-space:normal; overflow-wrap:anywhere; font-weight:500; color:var(--ink) }
+.si td small { display:block; font-size:11px; color:var(--sub); font-weight:400 }
+.si [data-pill] { padding:2px 9px; border-radius:20px; font-size:11px; background:#f3f4f6; color:#374151 }
+.si [data-pill=Open] { background:#dbeafe; color:#1d4ed8 }
+.si [data-pill=Pending] { background:#fef3c7; color:#92400e }
+.si [data-pill=High] { background:#ffe4e6; color:#b91c1c }
+.si [data-pill=Closed] { background:#d1fae5; color:#065f46 }
+.si-foot { margin-top:15px; font-size:12px; color:var(--sub) }
+.si-foot span { margin-right:auto }
+.si-foot button { justify-content:center; width:30px; height:30px; border:1px solid var(--line); font-size:16px }
+.si button:disabled { opacity:.4; cursor:default }
+@container (max-width:970px) {
+  .si-layout { grid-template-columns:152px minmax(0,1fr) }
+  .si-content,.si-head { padding:14px }
+  .si th,.si td { padding:10px 8px }
+  .si-rail { padding:10px 5px }
+}
+@container (max-width:760px) {
+  .si-layout { display:block; min-height:480px }
+  .si-rail { display:flex; flex-wrap:wrap; border:0; border-bottom:1px solid var(--line); padding:8px }
+  .si-rail button { width:auto; padding:6px; font-size:12px }
+  .si-label { display:none }
+  .si-top input { width:140px }
+  .si-content,.si-head { padding:10px }
+  .si-filters button { padding:5px 7px }
+}
+
+#support-inbox article{padding:0;background:transparent}#support-inbox .frame{display:block}
+.dm-shell {
+  container-type:inline-size;
+  --dm-bg:#f1f1f1; --dm-fg:#18181b; --dm-hover:#0000000d;
+  font-family:system-ui,sans-serif;
+}
+.dm-shell.dm-night { --dm-bg:#191e24; --dm-fg:#e5e7eb; --dm-hover:#ffffff14 }
+.dm-list,.dm-list ul { padding:0; margin:0; list-style:none }
+.dm-list {
+  box-sizing:border-box; display:flex; flex-direction:column; align-items:stretch;
+  padding:8px; width:min(224px,100%); background:var(--dm-bg); color:var(--dm-fg);
+  border-radius:16px; margin:auto; font-size:14px;
+}
+.dm-list[data-size=xs] { font-size:11px }
+.dm-list[data-size=sm] { font-size:12px }
+.dm-list[data-size=lg] { font-size:16px }
+.dm-list[data-size=xl] { font-size:18px }
+.dm-list[data-layout=horizontal] { flex-direction:row; flex-wrap:wrap; width:fit-content; align-items:flex-start }
+@container (min-width:560px) {
+  .dm-list[data-layout=responsive] { flex-direction:row; flex-wrap:wrap; width:fit-content; align-items:flex-start }
+}
+.dm-list :is(button,summary) {
+  box-sizing:border-box; display:flex; gap:.65em; align-items:center; border:0;
+  background:transparent; width:100%; padding:.45em .9em; color:inherit;
+  border-radius:8px; font:inherit; line-height:1.45; text-align:start;
+  cursor:pointer; transition:background .15s; overflow-wrap:anywhere;
+}
+.dm-list summary::-webkit-details-marker { display:none }
+.dm-list summary::after {
+  content:""; width:.42em; height:.42em; border-right:2px solid; border-bottom:2px solid;
+  margin-inline-start:auto; transform:rotate(45deg); transition:transform .16s;
+}
+.dm-list details[open] summary::after { transform:rotate(225deg) }
+.dm-list ul { margin-inline-start:1.3em; padding-inline-start:.6em; border-inline-start:1px solid var(--dm-hover) }
+.dm-list svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }
+.dm-list span { margin-inline-start:auto; border:1px solid; border-radius:20px; padding:0 .6em; font-size:.82em }
+.dm-list :is(button:enabled,summary):hover { background:var(--dm-hover) }
+.dm-list button[aria-pressed=true],.dm-list button[aria-pressed=true]:hover { background:var(--dm-fg); color:var(--dm-bg) }
+.dm-list button:disabled { opacity:.42; cursor:not-allowed }
+.dm-list :focus-visible { outline:2px solid currentColor; outline-offset:1px }
+@media(prefers-reduced-motion:reduce) { .dm-list :is(button,summary),.dm-list summary::after { transition:none } }
+
+#menu article:not(.dark){background:#fff}#menu .frame{min-height:320px}
+.kb-board {
+  display:flex; gap:14px; overflow:auto; padding:5px 5px 16px; align-items:stretch;
+  color:var(--kb-ink,#18181b); font:14px/1.45 system-ui,sans-serif;
+  --edge:var(--kb-border,#e4e4e7); --secondary:var(--kb-muted,#62626c);
+}
+.kb-column {
+  flex:1 0 228px; padding:6px; border-radius:17px; background:var(--kb-frame,#f4f4f5);
+  border:1px solid var(--edge); min-width:0; box-sizing:border-box;
+}
+.kb-column.kb-over { outline:2px solid #818cf8 }
+.kb-head { padding:8px 9px 12px; cursor:grab }
+.kb-title,.kb-progress,.kb-meta { display:flex; gap:8px; align-items:center }
+.kb-title { font-weight:600; letter-spacing:-.25px; overflow-wrap:anywhere }
+.kb-title span { font-size:11px; border-radius:7px; padding:1px 6px; background:var(--kb-paper,#fff); border:1px solid var(--edge) }
+.kb-desc,.kb-progress,.kb-empty { font-size:12px; color:var(--secondary) }
+.kb-desc { margin-top:4px }
+.kb-card { background:var(--kb-paper,#fff); border-radius:12px; padding:15px; border:1px solid var(--edge); cursor:grab; box-shadow:0 1px 2px #18181b09 }
+.kb-card+.kb-card { margin-top:6px }
+.kb-card:hover { border-color:#a1a1aa }
+.kb-progress { margin:14px 0; font-variant-numeric:tabular-nums }
+.kb-board progress { appearance:none; border:0; flex:1; width:0; height:5px; border-radius:8px; background:var(--edge); overflow:hidden }
+.kb-board progress::-webkit-progress-bar { background:var(--edge) }
+.kb-board progress::-webkit-progress-value { background:var(--kb-accent,currentColor); border-radius:8px }
+.kb-board progress::-moz-progress-bar { background:var(--kb-accent,currentColor) }
+.kb-meta span { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; font-size:10px; font-weight:650; background:#e0e7ff; color:#3730a3 }
+.kb-board select { margin-left:auto; background:var(--kb-paper,#fff); color:var(--secondary); font:500 11px system-ui; cursor:pointer; border:1px solid var(--edge); padding:4px; border-radius:6px; max-width:70% }
+.kb-empty { padding:28px 4px; border:1px dashed var(--edge); text-align:center; border-radius:12px }
+
+#kanban article:not(.dark){background:white}#kanban .dark{--kb-paper:#22232a;--kb-ink:#fafafa;--kb-frame:#18191e;--kb-muted:#c1c1ca;--kb-border:#3f4049;--kb-accent:#c4b5fd}
+</style>
+<header><i>◈</i><strong>UI Vault</strong><small>Angular 19</small><a class="push" href="#queue">Saved references ↓</a></header>
+<div class="shell"><aside>
+<h2>Library</h2><nav aria-label="Collections">
+<button id="saved"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M3 5h7l2 3h9v12H3Z"/></svg>Saved Components<output id="savedCount"></output></button><button id="fav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 2.8l2.9 6 6.6.9-4.8 4.7 1.2 6.6-5.9-3.1L6.1 21l1.2-6.6-4.8-4.7 6.6-.9Z"/></svg>Favourites<output id="favCount"></output></button><button id="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5Z"/></svg>Marked<output id="markCount"></output></button>
+</nav><h2 id="collection">Components</h2><div id="catalog" role="group" aria-label="Components"></div></aside>
+<main><p id="storageWarning" role="alert" hidden>Browser storage is unavailable. Changes will last for this session only.</p>
+<section id="empty" hidden><h1 id="emptyTitle"></h1><p id="hint"></p><button id="back">Browse Saved Components</button></section>
+<div id="detail"><b></b><div class="heading"><h1 id="componentTitle"></h1><div class="tools">
+<button id="star"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 2.8l2.9 6 6.6.9-4.8 4.7 1.2 6.6-5.9-3.1L6.1 21l1.2-6.6-4.8-4.7 6.6-.9Z"/></svg><span>Favourite</span></button>
+<button id="markEdit" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5Z"/></svg><span>Mark</span></button></div></div>
+<p id="markName" hidden></p>
+<section><nav><button id="preview" class="active">Preview</button><button id="code">Angular code</button><button id="mobile" class="push">Mobile</button><button id="theme">Dark</button></nav>
+<div id="demo"><article><div class="mp"><div class="mp-row" role="progressbar" aria-label="Progress" aria-valuemin="0"></div><div class="slot" aria-live="polite"><strong id="title"></strong><small id="status"></small></div><div class="mp-actions"><button id="prev">Prev</button><button id="next">Next</button></div></div></article>
+<div class="line"><label>Steps <select id="steps"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label><label>Accent <input type="color" value="#563bf1" id="accent"></label><a class="push" href="https://www.hover.dev/components/progress#morph-stepped-progress" target="_blank" rel="noopener">Reference ↗</a></div></div>
+<div id="chips" hidden><article><div class="ct-scroll"><div class="ct-group" role="radiogroup" aria-label="View"><button type="button" role="radio">Home</button><button type="button" role="radio">Search</button><button type="button" role="radio">About</button><button type="button" role="radio">FAQ</button></div></div></article>
+<div class="line"><label>Accent <input type="color" id="tint" value="#7c3aed"></label><button id="reset">Reset</button><a class="push" href="https://www.hover.dev/components/tabs#chip-tabs" target="_blank" rel="noopener">Reference ↗</a></div></div>
+<div class="added" id="slide-in-notifications" hidden><article><div class="frame"><button id="notify">Add notification</button><div class="sn-list" aria-live="polite"></div><template id="toast">
+    <div class="sn-toast">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+      </svg>
+      <span>Your changes have been saved.</span>
+      <button type="button" aria-label="Dismiss notification">&#215;</button>
+    </div></template></div></article><div class="line"><small>Dismiss with × or wait 5 seconds.</small><a class="push" target="_blank" rel="noopener" href="https://www.hover.dev/components/notifications#slide-in-notifications">Reference ↗</a></div></div>
+<div class="added" id="shuffle-sort-table" hidden><article><div class="frame"><div class="ss-wrap" tabindex="0" role="region" aria-label="Team standings">
+  <table class="ss-table">
+    <thead><tr>
+      <th scope="col" ><button type="button">Team Member <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="ascending"><button type="button">Rank <span aria-hidden="true">↑</span></button></th><th scope="col" ><button type="button">Max Rank <span aria-hidden="true">↕</span></button></th><th scope="col" ><button type="button">Status <span aria-hidden="true">↕</span></button></th>
+    </tr></thead>
+    <tbody>
+      
+        <tr>
+          <td><div class="ss-person"><span aria-hidden="true">M</span>
+            <div>Maya Patel<small>maya.patel@example.com</small></div></div></td>
+          <td>1</td><td>12</td>
+          <td><span class="ss-state" data-status="online">online</span></td>
+        </tr>
+        <tr>
+          <td><div class="ss-person"><span aria-hidden="true">L</span>
+            <div>Leo Chen<small>leo.chen@example.com</small></div></div></td>
+          <td>2</td><td>41</td>
+          <td><span class="ss-state" data-status="online">online</span></td>
+        </tr>
+        <tr>
+          <td><div class="ss-person"><span aria-hidden="true">N</span>
+            <div>Nora Ali<small>nora.ali@example.com</small></div></div></td>
+          <td>3</td><td>9</td>
+          <td><span class="ss-state" data-status="offline">offline</span></td>
+        </tr>
+        <tr>
+          <td><div class="ss-person"><span aria-hidden="true">T</span>
+            <div>Theo Evans<small>theo.evans@example.com</small></div></div></td>
+          <td>4</td><td>1</td>
+          <td><span class="ss-state" data-status="online">online</span></td>
+        </tr>
+        <tr>
+          <td><div class="ss-person"><span aria-hidden="true">I</span>
+            <div>Iris Torres<small>iris.torres@example.com</small></div></div></td>
+          <td>5</td><td>87</td>
+          <td><span class="ss-state" data-status="pending">pending</span></td>
+        </tr>
+    </tbody>
+  </table>
+</div>
+</div></article><div class="line"><small>Select a column heading to sort.</small><a class="push" target="_blank" rel="noopener" href="https://www.hover.dev/components/tables#shuffle-sort-table">Reference ↗</a></div></div>
+<div class="added" id="slider-toggle" hidden><article><div class="frame"><div class="st-toggle" role="group" aria-label="Theme">
+  <button type="button" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+    Light
+  </button>
+  <button type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+    Dark
+  </button>
+</div>
+</div></article><div class="line"><small>Choose a theme for this preview.</small><a class="push" target="_blank" rel="noopener" href="https://www.hover.dev/components/toggles#slider-toggle">Reference ↗</a></div></div>
+<div id="support-inbox" class="added" hidden><article><div class="frame"><div class="si">
+  <div class="si-layout">
+    <div class="si-rail"></div><div class="si-body">
+      <div class="si-head">
+        <div class="si-top"><strong></strong>
+          <input type="search" aria-label="Search tickets" placeholder="Search tickets…">
+        </div>
+        <div class="si-filters"></div>
+      </div>
+      <div class="si-content">
+        <div class="si-box" role="region" tabindex="0" aria-label="Ticket list">
+          <table>
+            <thead><tr><th>Ticket</th><th>Requester</th><th>Status</th><th>Priority</th><th>Updated</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="si-foot">
+          <span role="status"></span>
+          <button type="button" aria-label="Previous page">‹</button>
+          <button type="button" aria-label="Next page">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div></article><div class="line"><small>Support inbox with ticket queues, search and a list of tickets</small><a class="push" href="https://www.hyperui.dev/components/templates/support-inbox/#component-1-dark" target="_blank" rel="noopener">Reference ↗</a></div></div>
+<div id="menu" class="added" hidden>
+<article><div class="frame"><div class="dm-shell">
+<ul class="dm-list" aria-label="Basic menu" data-layout="vertical" data-size="md"><li><button type="button" data-item="one" aria-pressed="false" >Item 1</button></li><li><button type="button" data-item="two" aria-pressed="false" >Item 2</button></li><li><button type="button" data-item="three" aria-pressed="false" >Item 3</button></li></ul>
+<ul class="dm-list" aria-label="Workspace menu" data-layout="vertical" data-size="md" hidden><li><button type="button" data-item="home" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</button></li><li><button type="button" data-item="inbox" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>Inbox<span>12</span></button></li><li><details open><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 3h9v12H3Z"/></svg>Projects</summary><ul><li><button type="button" data-item="recent" aria-pressed="false" >Recent</button></li><li><button type="button" data-item="starred" aria-pressed="false" >Starred<span>3</span></button></li><li><button type="button" data-item="archive" aria-pressed="false" >Archive</button></li></ul></details></li><li><button type="button" data-item="team" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M5 20a7 6 0 0 1 14 0Z"/></svg>Team</button></li></ul>
+</div></div></article>
+<div class="line">
+<label>Example <select id="dmExample"><option>Basic</option><option>Nested with icons</option></select></label>
+<label>Layout <select id="dmLayout"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option><option value="responsive">Responsive</option></select></label>
+<label>Size <select id="dmSize"><option>xs</option><option>sm</option><option selected>md</option><option>lg</option><option>xl</option></select></label>
+<a class="push" target="_blank" rel="noopener" href="https://daisyui.com/components/menu/">Reference ↗</a>
+</div></div>
+<div id="kanban" class="added" hidden>
+<article><div class="frame"><div class="kb-board" role="group" aria-label="Kanban board"></div></div></article>
+<div class="line"><small>Drag cards or columns, or move them using the dropdowns.</small><button id="kbReset">Reset board</button>
+<a class="push" target="_blank" rel="noopener" href="https://reui.io/components/kanban/c-kanban-4">Reference ↗</a></div></div>
+<div id="source" hidden><div class="line"><select aria-label="Source file" id="file"></select><button id="copy">Copy</button><button id="download">Download</button></div><pre tabindex="0"></pre></div></section>
+</div><h2 id="queue">Saved references</h2><section><form><input required placeholder="Component name" aria-label="Component name" id="name"><input required type="url" placeholder="https://…" aria-label="Component link" id="url"><button>+ Save link</button></form>
+<div id="list"></div><div class="line"><input type="search" placeholder="Search references" aria-label="Search references" id="search"><button class="push" id="export">Export</button><button id="import">Import</button><input id="json" hidden type="file" accept=".json"></div><div id="msg" role="status"></div></section></main></div>
+<dialog id="editor" aria-labelledby="editTitle"><h2 id="editTitle">Custom mark</h2>
+<form id="markForm"><label>Mark name<input id="markText" maxlength="48" required placeholder="e.g. Use in dashboard" autofocus></label>
+<button type="button" id="clearMark">Remove</button><button type="button" class="push" id="cancelMark">Cancel</button><button>Save</button></form></dialog>
+<script>
+const files={"chip-tabs/chip-tabs.component.html":"<div class=\"ct-scroll\">\n  <div #group class=\"ct-group\" role=\"radiogroup\" [attr.aria-label]=\"label()\">\n    @for (tab of tabs(); track $index) {\n      <button type=\"button\" role=\"radio\" [attr.aria-checked]=\"active() === $index\"\n        [tabIndex]=\"active() === $index ? 0 : -1\"\n        (click)=\"selected.set($index)\" (keydown)=\"navigate($event, $index)\">{{ tab }}</button>\n    }\n  </div>\n</div>\r\n","chip-tabs/chip-tabs.component.scss":".ct-scroll { overflow-x:auto; padding:6px; }\n.ct-group {\n  position:relative;\n  isolation:isolate;\n  display:flex;\n  gap:4px;\n  width:max-content;\n  margin:auto;\n}\n.ct-group::before {\n  content:\"\";\n  position:absolute;\n  z-index:-1;\n  inset:0 auto 0 0;\n  width:var(--chip-width, 0px);\n  transform:translateX(var(--chip-left, 0px));\n  border-radius:999px;\n  background:var(--chip-accent, linear-gradient(to right,#7c3aed,#4f46e5));\n  transition:transform 420ms cubic-bezier(.22,1.25,.36,1),width 320ms ease;\n}\n.ct-group button {\n  font:inherit;\n  font-size:14px;\n  font-weight:500;\n  line-height:20px;\n  white-space:nowrap;\n  padding:6px 12px;\n  border:0;\n  border-radius:999px;\n  background:transparent;\n  color:var(--chip-text,#cbd5e1);\n  cursor:pointer;\n  transition:background-color 160ms,color 160ms;\n}\n.ct-group button[aria-checked=\"true\"] { color:var(--chip-on-accent,white); }\n.ct-group button[aria-checked=\"false\"]:hover { background:var(--chip-hover,#334155); }\n.ct-group button:focus-visible { outline:2px solid var(--chip-text,#cbd5e1); outline-offset:2px; }\n@media (prefers-reduced-motion:reduce) {\n  .ct-group::before,.ct-group button { transition:none; }\n}\n@media (forced-colors:active) {\n  .ct-group button[aria-checked=\"true\"] { text-decoration:underline; }\n}\r\n","chip-tabs/chip-tabs.component.spec.ts":"import { TestBed } from '@angular/core/testing';\nimport { ChipTabsComponent } from './chip-tabs.component';\n\ndescribe('ChipTabsComponent', () => {\n  it('selects by click and wraps with the keyboard', () => {\n    const fixture = TestBed.createComponent(ChipTabsComponent);\n    fixture.detectChanges();\n    const buttons: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button');\n    buttons[3].click();\n    fixture.detectChanges();\n    expect(buttons[3].getAttribute('aria-checked')).toBe('true');\n    buttons[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));\n    fixture.detectChanges();\n    expect(fixture.componentInstance.selected()).toBe(0);\n    expect(buttons[0].tabIndex).toBe(0);\n  });\n\n  it('handles empty and replacement lists', () => {\n    const fixture = TestBed.createComponent(ChipTabsComponent);\n    fixture.componentRef.setInput('tabs', []);\n    fixture.detectChanges();\n    expect(fixture.nativeElement.querySelector('button')).toBeNull();\n    fixture.componentRef.setInput('tabs', ['One']);\n    fixture.componentRef.setInput('selected', 4);\n    fixture.detectChanges();\n    expect(fixture.nativeElement.querySelector('button').tabIndex).toBe(0);\n  });\n});\r\n","chip-tabs/chip-tabs.component.ts":"import { Component, ElementRef, afterRenderEffect, computed, input, model, viewChild } from '@angular/core';\n\n@Component({\n  selector: 'ui-chip-tabs',\n  standalone: true,\n  templateUrl: './chip-tabs.component.html',\n  styleUrl: './chip-tabs.component.scss',\n})\nexport class ChipTabsComponent {\n  readonly tabs = input<readonly string[]>(['Home', 'Search', 'About', 'FAQ']);\n  readonly label = input('Section');\n  readonly selected = model(0);\n  readonly active = computed(() => {\n    const index = this.selected();\n    return Number.isInteger(index) && index >= 0 && index < this.tabs().length ? index : 0;\n  });\n  private readonly group = viewChild.required<ElementRef<HTMLElement>>('group');\n\n  constructor() {\n    afterRenderEffect(cleanup => {\n      this.tabs();\n      const group = this.group().nativeElement;\n      const buttons = group.querySelectorAll('button');\n      const current = buttons[this.active()];\n      if (!current) {\n        group.style.removeProperty('--chip-width');\n        return;\n      }\n      const place = () => {\n        group.style.setProperty('--chip-left', current.offsetLeft + 'px');\n        group.style.setProperty('--chip-width', current.offsetWidth + 'px');\n      };\n      place();\n      const observer = new ResizeObserver(place);\n      buttons.forEach(button => observer.observe(button));\n      cleanup(() => observer.disconnect());\n    });\n  }\n\n  navigate(event: KeyboardEvent, index: number) {\n    const group = this.group().nativeElement;\n    const count = this.tabs().length;\n    const right = getComputedStyle(group).direction === 'rtl' ? -1 : 1;\n    let next: number;\n    switch (event.key) {\n      case 'Home': next = 0; break;\n      case 'End': next = count - 1; break;\n      case 'ArrowLeft': next = index - right; break;\n      case 'ArrowRight': next = index + right; break;\n      case 'ArrowUp': next = index - 1; break;\n      case 'ArrowDown': next = index + 1; break;\n      default: return;\n    }\n    event.preventDefault();\n    next = (next + count) % count;\n    this.selected.set(next);\n    group.querySelectorAll('button')[next].focus();\n  }\n}\r\n","morph-progress/morph-progress.component.html":"<div class=\"mp\">\n  <div class=\"mp-row\" role=\"progressbar\" [attr.aria-label]=\"label()\"\n       aria-valuemin=\"0\" [attr.aria-valuemax]=\"count()\" [attr.aria-valuenow]=\"value()\">\n    @for (i of indices(); track i) {\n      <span class=\"mp-dot\" [class.done]=\"i < value()\">\n        <span>{{ i + 1 }}</span>\n        <svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" aria-hidden=\"true\">\n          <path d=\"M4.5 10.5 8.5 14.5 16 5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n        </svg>\n      </span>\n      @if (!$last) { <span class=\"mp-bar\" [class.done]=\"i < value()\"></span> }\n    }\n  </div>\n  <ng-content />\n  @if (showControls()) {\n    <div class=\"mp-actions\">\n      <button type=\"button\" (click)=\"back()\" [disabled]=\"value() === 0\">Prev</button>\n      <button type=\"button\" (click)=\"advance()\">{{ value() === count() ? 'Reset' : 'Next' }}</button>\n    </div>\n  }\n</div>\r\n","morph-progress/morph-progress.component.scss":".mp { --ink:var(--mp-accent,#563bf1); --rail:var(--mp-track,#e4e5eb); display:grid; gap:24px; min-width:0; container-type:inline-size }\n.mp-row,.mp-actions { display:flex; align-items:center; gap:min(2cqw,12px) }\n.mp-row { padding:7px; margin:-7px; overflow:auto }\n.mp-dot { display:grid; place-items:center; position:relative; flex:none; width:clamp(30px,11cqw,40px); aspect-ratio:1; box-sizing:border-box; border:2px solid var(--rail); border-radius:50%; color:var(--mp-muted,#697184); font:600 14px system-ui; transition:background .24s,border-color .24s,box-shadow .35s }\n.mp-dot.done { color:var(--mp-on-accent,white); background:var(--ink); border-color:var(--ink); box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 12%,transparent); animation:mp-pop .4s }\n.mp-dot span,.mp-dot svg { position:absolute; transition:transform .3s,opacity .18s }\n.mp-dot svg,.mp-dot.done span { opacity:0; transform:scale(.3) rotate(-35deg) }\n.mp-dot.done svg { opacity:1; transform:none }\n.mp-dot path { stroke-dasharray:20; stroke-dashoffset:20; transition:stroke-dashoffset .28s .1s }\n.mp-dot.done path { stroke-dashoffset:0 }\n.mp-bar { flex:1; min-width:8px; height:4px; background:var(--rail); border-radius:4px }\n.mp-bar::before { content:\"\"; display:block; height:100%; border-radius:inherit; background:var(--ink); transform:scaleX(0); transform-origin:left; transition:transform .38s ease }\n.mp-bar:dir(rtl)::before { transform-origin:right }\n.mp-bar.done::before { transform:scaleX(1); transition-delay:.1s }\n.mp-actions { justify-content:flex-end }\n.mp-actions button { border:none; background:transparent; color:inherit; font:500 15px system-ui; padding:7px 16px; border-radius:5px; cursor:pointer }\n.mp-actions button:last-child { background:var(--mp-button,#101015); color:var(--mp-button-text,white) }\n.mp-actions button:disabled { opacity:.45; cursor:default }\n.mp-actions button:enabled:hover { opacity:.78 }\n@keyframes mp-pop { 35% { transform:scale(.86) } 70% { transform:scale(1.09) } }\n@media(prefers-reduced-motion:reduce) { .mp *,.mp *::before { animation:none!important; transition:none!important } }\r\n","morph-progress/morph-progress.component.spec.ts":"import { TestBed } from '@angular/core/testing';\nimport { MorphProgressComponent } from './morph-progress.component';\n\ndescribe('MorphProgressComponent', () => {\n  function setup() {\n    const f = TestBed.createComponent(MorphProgressComponent);\n    f.detectChanges();\n    return f;\n  }\n  it('advances, completes once and resets', () => {\n    const f = setup();\n    const done = jasmine.createSpy('finished');\n    f.componentInstance.finished.subscribe(done);\n    const next = f.nativeElement.querySelector('button:last-child');\n    for (let i = 0; i < 4; i++) { next.click(); f.detectChanges(); }\n    expect(f.nativeElement.querySelectorAll('.mp-dot.done').length).toBe(4);\n    expect(done).toHaveBeenCalledTimes(1);\n    next.click();\n    f.detectChanges();\n    expect(f.nativeElement.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('0');\n  });\n  it('clamps external progress and allows going back', () => {\n    const f = setup();\n    f.componentRef.setInput('steps', 3);\n    f.componentRef.setInput('completed', 8);\n    f.detectChanges();\n    expect(f.componentInstance.value()).toBe(3);\n    f.nativeElement.querySelector('button').click();\n    expect(f.componentInstance.completed()).toBe(2);\n  });\n  it('supports host-controlled navigation', () => {\n    const f = setup();\n    f.componentRef.setInput('showControls', false);\n    f.detectChanges();\n    expect(f.nativeElement.querySelector('button')).toBeNull();\n  });\n});\r\n","morph-progress/morph-progress.component.ts":"import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';\n\n@Component({\n  selector: 'ui-morph-progress',\n  standalone: true,\n  templateUrl: './morph-progress.component.html',\n  styleUrl: './morph-progress.component.scss',\n  changeDetection: ChangeDetectionStrategy.OnPush\n})\nexport class MorphProgressComponent {\n  readonly steps = input(4);\n  readonly completed = model(0);\n  readonly label = input('Progress');\n  readonly showControls = input(true);\n  readonly finished = output<void>();\n  readonly count = computed(() => Number.isFinite(this.steps()) ?\n    Math.max(1, Math.min(12, Math.trunc(this.steps()))) : 4);\n  readonly indices = computed(() => Array.from({length: this.count()}, (_, i) => i));\n  readonly value = computed(() => Number.isFinite(this.completed()) ?\n    Math.max(0, Math.min(this.count(), Math.trunc(this.completed()))) : 0);\n\n  back(): void {\n    this.completed.set(Math.max(0, this.value() - 1));\n  }\n\n  advance(): void {\n    const next = this.value() === this.count() ? 0 : this.value() + 1;\n    this.completed.set(next);\n    if (next === this.count()) this.finished.emit();\n  }\n}\r\n","README.md":"# UI Vault\n\n## 001 / Morph Stepped Progress\nOpen UI-Vault.html offline. Saved Components lists all installed examples. Star a component to add it to Favourites or use Mark to assign a custom label in Marked. Both are independent and saved locally in this browser for this file. The references export covers links only. Its plain JavaScript demo shares the component stylesheet and illustrates the Angular behavior. Use Export to keep a JSON backup of your saved references. Browser storage for local files can vary by browser and file location. Import merges links. References are ideas, not installed components.\n\n### Angular 19 integration\nCopy morph-progress into the shared UI library's source directory. Export MorphProgressComponent from the library public entry point using the appropriate relative path. Import it in the consuming standalone component's imports array or an NgModule imports array. Keep the gallery outside production routes. No new dependencies.\n\nDeclare a writable number field completed = 0 in the parent. For the demo use\n\n<ui-morph-progress [steps]=\"4\" [(completed)]=\"completed\">\n  <p>{{ completed }} of 4 complete</p>\n</ui-morph-progress>\n\nFor validated workflows bind [completed]=\"completed\" [showControls]=\"false\" and update completed after each successful operation. The projected content belongs to your parent screen. The finished output fires on the last internal Next only. It does not submit a form. Supply a localized label via the label input. Built-in button text is English.\n\nSteps are limited to 1–12. Completed counts finished steps from zero. Bind --mp-accent, --mp-on-accent, --mp-track, --mp-muted, --mp-button and --mp-button-text on the host to existing design tokens. Choose accessible color pairs. Defaults are illustrative. No Figma assets are bundled.\n\nRun the shared library Karma target with ng test <project-name> --watch=false and the normal workspace build and architecture checks after integration. Tests are supplied but unexecuted.\nReference https://www.hover.dev/components/progress#morph-stepped-progress\r\n\n## 002 / Chip Tabs\n\nCopy chip-tabs into the Angular 19 library, export ChipTabsComponent and import it in the parent. Declare section = 0 and use\n\n<ui-chip-tabs [tabs]=\"['Home', 'Search', 'About', 'FAQ']\" [(selected)]=\"section\" label=\"View\" />\n\nThe selection is a zero-based index. Render the corresponding content in the parent. This single-choice control uses radio semantics with arrow keys, Home and End. Defaults suit a dark surface. Override --chip-accent, --chip-on-accent, --chip-hover and --chip-text on the host. No extra dependencies.\n\nReference https://www.hover.dev/components/tabs#chip-tabs\n\n## 003 / Slide-In Notifications\n\nImport SlideInNotificationsComponent in your standalone parent. Call show(message, duration) with milliseconds. The default is 5000. Use 0 to keep the message until dismissed.\n\n<ui-slide-in-notifications #alerts />\n<button type=\"button\" (click)=\"alerts.show('Saved')\">Notify</button>\n\nReference https://www.hover.dev/components/notifications#slide-in-notifications\n\n## 004 / Shuffle Sort Table\n\nImport ShuffleSortTableComponent in your standalone parent. Pass a TeamMember array with unique emails or omit members for sample data. Click a column heading to sort and click again to reverse. This independent implementation uses initials for offline display.\n\n<ui-shuffle-sort-table [members]=\"team\" />\n\nReference https://www.hover.dev/components/tables#shuffle-sort-table\n\n## 005 / Slider Toggle\n\nImport SliderToggleComponent in your standalone parent. Set darkMode = false in the parent and bind it to the theme of your page.\n\n<ui-slider-toggle [(dark)]=\"darkMode\" />\n\nReference https://www.hover.dev/components/toggles#slider-toggle\n\n## 006 / Support Inbox\n\nImport SupportInboxComponent and use <ui-support-inbox [tickets]=\"tickets\" [dark]=\"darkMode\" />. Omit tickets to display sample data. Provide unique numeric IDs. The default queue shows active tickets assigned to you. All combines open and pending tickets. Search by requester, subject or ticket number. Pagination uses four records per page. This example runs locally with no backend.\n\nReference https://www.hyperui.dev/components/templates/support-inbox/#component-1-dark\n\n## 007 / Menu\n\nImport MenuComponent. Use <ui-menu [(selected)]=\"activeId\" /> with activeId = \"\" in the parent. For the nested example import workspaceMenu and expose it as items in the parent, then use <ui-menu [items]=\"items\" layout=\"responsive\" size=\"md\" [(selected)]=\"activeId\" />. Use unique IDs. Selection returns an ID for your parent to handle. Supports one submenu level, sizes xs through xl, vertical, horizontal and responsive layouts, and [dark]. No daisyUI or Tailwind installation required.\n\nReference https://daisyui.com/components/menu/\n\n## 008 / Kanban Stacked Frame\n\nAngular adaptation of ReUI @reui/c-kanban-4. Import KanbanComponent and use <ui-kanban [(columns)]=\"board\" /> with board = sampleBoard() in your parent. Supply unique column titles and card IDs. Progress is independent of column placement. Drag onto cards to reorder or onto a column background to append. The number selector changes column order. Card selectors change the destination column. Save columnsChange in the parent if persistence is needed. Preview changes reset on reload.\n\nReference https://reui.io/components/kanban/c-kanban-4\nOriginal shadcn command for a compatible project\n\npnpm dlx shadcn@latest add @reui/c-kanban-4\n","slide-in-notifications/slide-in-notifications.component.ts":"import { Component, OnDestroy, signal } from '@angular/core';\n\n@Component({\n  selector: 'ui-slide-in-notifications',\n  standalone: true,\n  templateUrl: './slide-in-notifications.component.html',\n  styleUrl: './slide-in-notifications.component.scss'\n})\nexport class SlideInNotificationsComponent implements OnDestroy {\n  readonly items = signal<{id: number; message: string; leaving: boolean}[]>([]);\n  private sequence = 0;\n  private timers = new Map<number, ReturnType<typeof setTimeout>>();\n\n  show(message: string, duration = 5000): number {\n    const id = ++this.sequence;\n    this.items.update(items => [{id, message, leaving: false}, ...items]);\n    if (duration > 0) this.timers.set(id, setTimeout(() => this.dismiss(id), duration));\n    return id;\n  }\n\n  dismiss(id: number): void {\n    if (!this.items().some(item => item.id === id && !item.leaving)) return;\n    clearTimeout(this.timers.get(id));\n    this.items.update(items => items.map(item => item.id === id ? {...item, leaving: true} : item));\n    this.timers.set(id, setTimeout(() => {\n      this.items.update(items => items.filter(item => item.id !== id));\n      this.timers.delete(id);\n    }, 200));\n  }\n\n  ngOnDestroy(): void {\n    this.timers.forEach(timer => clearTimeout(timer));\n    this.timers.clear();\n  }\n}\r\n","slide-in-notifications/slide-in-notifications.component.html":"<div class=\"sn-list\" aria-live=\"polite\" aria-relevant=\"additions\">\n  @for (item of items(); track item.id) {\n    <div class=\"sn-toast\" [class.sn-out]=\"item.leaving\">\n      <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">\n        <circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>\n      </svg>\n      <span>{{ item.message }}</span>\n      <button type=\"button\" (click)=\"dismiss(item.id)\" aria-label=\"Dismiss notification\">&#215;</button>\n    </div>\n  }\n</div>\r\n","slide-in-notifications/slide-in-notifications.component.scss":".sn-list {\n  position:var(--sn-position,fixed);\n  z-index:var(--sn-layer,1000);\n  top:12px; right:12px;\n  width:min(320px,calc(100% - 24px));\n  max-height:calc(100% - 24px);\n  overflow:auto;\n  display:grid;\n  gap:8px;\n  pointer-events:none;\n}\n.sn-toast {\n  display:flex; align-items:center; gap:10px;\n  padding:12px 10px 12px 16px;\n  font:500 14px/1.4 system-ui;\n  color:var(--sn-text,white);\n  background:var(--sn-accent,#5145cd);\n  border-radius:8px;\n  pointer-events:auto;\n  animation:sn-enter .36s cubic-bezier(.2,.85,.3,1) both;\n}\n.sn-toast span { flex:1; overflow-wrap:anywhere }\n.sn-toast button {\n  padding:0; border:none; color:inherit; background:transparent;\n  width:30px; height:30px; font:22px/1 system-ui; cursor:pointer; border-radius:5px;\n}\n.sn-toast button:hover { background:#ffffff25 }\n.sn-toast button:focus-visible { outline:2px solid currentColor }\n.sn-toast.sn-out { animation:sn-leave .2s ease-in both }\n@keyframes sn-enter { from { transform:translateX(105%); opacity:0 } }\n@keyframes sn-leave { to { transform:translateX(105%); opacity:0 } }\n@media(prefers-reduced-motion:reduce) {\n  .sn-toast,.sn-toast.sn-out { animation:none }\n  .sn-toast.sn-out { opacity:0 }\n}\r\n","slide-in-notifications/slide-in-notifications.component.spec.ts":"import { fakeAsync, tick } from '@angular/core/testing';\nimport { SlideInNotificationsComponent } from './slide-in-notifications.component';\n\ndescribe('SlideInNotificationsComponent', () => {\n  it('expires timed notifications independently of persistent ones', fakeAsync(() => {\n    const stack = new SlideInNotificationsComponent();\n    const first = stack.show('Saved', 0);\n    stack.show('Copied', 1000);\n    tick(1200);\n    expect(stack.items().map(item => item.id)).toEqual([first]);\n    stack.dismiss(first);\n    tick(200);\n    expect(stack.items()).toEqual([]);\n    stack.ngOnDestroy();\n  }));\n});\r\n","shuffle-sort-table/shuffle-sort-table.component.ts":"import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';\n\nexport interface TeamMember {\n  name: string;\n  email: string;\n  rank: number;\n  max: number;\n  status: 'online' | 'pending' | 'offline';\n}\ntype Column = 'name' | 'rank' | 'max' | 'status';\nconst sample: TeamMember[] = [\n  {\n    \"name\": \"Maya Patel\",\n    \"email\": \"maya.patel@example.com\",\n    \"rank\": 1,\n    \"max\": 12,\n    \"status\": \"online\"\n  },\n  {\n    \"name\": \"Leo Chen\",\n    \"email\": \"leo.chen@example.com\",\n    \"rank\": 2,\n    \"max\": 41,\n    \"status\": \"online\"\n  },\n  {\n    \"name\": \"Nora Ali\",\n    \"email\": \"nora.ali@example.com\",\n    \"rank\": 3,\n    \"max\": 9,\n    \"status\": \"offline\"\n  },\n  {\n    \"name\": \"Theo Evans\",\n    \"email\": \"theo.evans@example.com\",\n    \"rank\": 4,\n    \"max\": 1,\n    \"status\": \"online\"\n  },\n  {\n    \"name\": \"Iris Torres\",\n    \"email\": \"iris.torres@example.com\",\n    \"rank\": 5,\n    \"max\": 87,\n    \"status\": \"pending\"\n  }\n];\n\n@Component({\n  selector: 'ui-shuffle-sort-table',\n  standalone: true,\n  templateUrl: './shuffle-sort-table.component.html',\n  styleUrl: './shuffle-sort-table.component.scss'\n})\nexport class ShuffleSortTableComponent {\n  readonly members = input<readonly TeamMember[]>(sample);\n  readonly columns: {key: Column; label: string}[] = [\n    {key:'name', label:'Team Member'}, {key:'rank', label:'Rank'},\n    {key:'max', label:'Max Rank'}, {key:'status', label:'Status'}\n  ];\n  readonly key = signal<Column>('rank');\n  readonly direction = signal(1);\n  readonly rows = computed(() => {\n    const key = this.key(), sign = this.direction();\n    return [...this.members()].sort((a,b) => sign * (typeof a[key] === 'number'\n      ? Number(a[key]) - Number(b[key]) : String(a[key]).localeCompare(String(b[key]))));\n  });\n  private host = inject<ElementRef<HTMLElement>>(ElementRef);\n\n  sort(key: Column): void {\n    const rows = Array.from(this.host.nativeElement.querySelectorAll('tbody tr'));\n    const before = rows.map(row => row.getBoundingClientRect().top);\n    this.direction.set(key === this.key() ? -this.direction() : 1);\n    this.key.set(key);\n    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n    requestAnimationFrame(() => rows.forEach((row,i) => {\n      if (!row.isConnected) return;\n      row.getAnimations().forEach(animation => animation.cancel());\n      const delta = before[i] - row.getBoundingClientRect().top;\n      if (delta) row.animate([{transform:'translateY('+delta+'px)'},{transform:'none'}],\n        {duration:420, easing:'cubic-bezier(.2,.8,.25,1)'});\n    }));\n  }\n}\n","shuffle-sort-table/shuffle-sort-table.component.html":"<div class=\"ss-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Team standings\">\n  <table class=\"ss-table\">\n    <thead><tr>\n      @for (col of columns; track col.key) {\n        <th scope=\"col\" [attr.aria-sort]=\"key() === col.key ? (direction() === 1 ? 'ascending' : 'descending') : null\">\n          <button type=\"button\" (click)=\"sort(col.key)\">{{ col.label }}\n            <span aria-hidden=\"true\">{{ key() !== col.key ? '↕' : direction() === 1 ? '↑' : '↓' }}</span>\n          </button>\n        </th>\n      }\n    </tr></thead>\n    <tbody>\n      @for (row of rows(); track row.email) {\n        <tr>\n          <td><div class=\"ss-person\"><span aria-hidden=\"true\">{{ row.name.charAt(0) }}</span>\n            <div>{{ row.name }}<small>{{ row.email }}</small></div></div></td>\n          <td>{{ row.rank }}</td><td>{{ row.max }}</td>\n          <td><span class=\"ss-state\" [attr.data-status]=\"row.status\">{{ row.status }}</span></td>\n        </tr>\n      }\n    </tbody>\n  </table>\n</div>\n","shuffle-sort-table/shuffle-sort-table.component.scss":".ss-wrap { overflow:auto; border-radius:12px; border:1px solid #94a3b844; background:var(--ss-bg,white); color:var(--ss-color,#1e293b) }\n.ss-table { border-collapse:collapse; width:100%; font:500 14px system-ui; white-space:nowrap; text-align:left }\n.ss-table th { background:#94a3b816 }\n.ss-table :is(th,td) { padding:14px 16px; border-bottom:1px solid #94a3b82b }\n.ss-table button { font:600 13px system-ui; color:inherit; background:none; border:0; padding:4px 0; cursor:pointer }\n.ss-table th[aria-sort] button { color:var(--ss-active,#6241c8) }\n.ss-table th span { margin-left:4px }\n.ss-person { display:flex; align-items:center; gap:12px }\n.ss-person>span { display:grid; place-items:center; border-radius:50%; background:#e9e4ff; color:#5832ae; width:36px; height:36px; font-weight:700 }\n.ss-person small { display:block; font-weight:400; color:inherit; opacity:.74; margin-top:3px }\n.ss-state { font-size:12px; padding:5px 10px; border-radius:20px; background:#edf1f7; color:#475569 }\n.ss-state[data-status=online] { background:#d1fae5; color:#065f46 }\n.ss-state[data-status=pending] { background:#fff0c2; color:#854d0e }\n.ss-state::before { content:\"\"; display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; margin-right:6px; vertical-align:middle }\n","shuffle-sort-table/shuffle-sort-table.component.spec.ts":"import { TestBed } from '@angular/core/testing';\nimport { ShuffleSortTableComponent } from './shuffle-sort-table.component';\n\ndescribe('ShuffleSortTableComponent', () => {\n  it('updates the view on selection', () => {\n    const fixture = TestBed.createComponent(ShuffleSortTableComponent);\n    fixture.detectChanges();\n    const root: HTMLElement = fixture.nativeElement;\n    root.querySelectorAll('button')[1].click();\n    fixture.detectChanges();\n    expect(root.querySelector('tbody td:nth-child(2)')?.textContent).toBe('5');\n  });\n});\n","slider-toggle/slider-toggle.component.ts":"import { Component, model } from '@angular/core';\n\n@Component({\n  selector: 'ui-slider-toggle',\n  standalone: true,\n  templateUrl: './slider-toggle.component.html',\n  styleUrl: './slider-toggle.component.scss'\n})\nexport class SliderToggleComponent {\n  readonly dark = model(false);\n}\n","slider-toggle/slider-toggle.component.html":"<div class=\"st-toggle\" role=\"group\" aria-label=\"Theme\" [class.st-dark]=\"dark()\">\n  <button type=\"button\" [attr.aria-pressed]=\"!dark()\" (click)=\"dark.set(false)\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2\"/></svg>\n    Light\n  </button>\n  <button type=\"button\" [attr.aria-pressed]=\"dark()\" (click)=\"dark.set(true)\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z\"/></svg>\n    Dark\n  </button>\n</div>\n","slider-toggle/slider-toggle.component.scss":".st-toggle {\n  display:grid; grid-template-columns:1fr 1fr; position:relative; isolation:isolate;\n  width:min(230px,100%); padding:5px; box-sizing:border-box; margin:auto;\n  border-radius:40px; background:#e2e8f0; color:#475569;\n  transition:background .3s;\n}\n.st-toggle.st-dark { background:#334155; color:#d1d9e6 }\n.st-toggle::before {\n  content:\"\"; position:absolute; inset:5px auto 5px 5px; width:calc(50% - 5px);\n  background:white; box-shadow:0 2px 6px #0f172a22; z-index:-1; border-radius:40px;\n  transition:transform .35s cubic-bezier(.22,1.18,.36,1),background .3s;\n}\n.st-toggle.st-dark::before { transform:translateX(100%); background:#0f172a }\n.st-toggle:dir(rtl)::before { right:5px; left:auto }\n.st-toggle.st-dark:dir(rtl)::before { transform:translateX(-100%) }\n.st-toggle button {\n  display:flex; align-items:center; justify-content:center; gap:7px; padding:12px 4px;\n  background:transparent; border:0; color:inherit; font:600 14px system-ui; cursor:pointer;\n  border-radius:40px;\n}\n.st-toggle svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round }\n.st-toggle button[aria-pressed=true] { color:#111827 }\n.st-toggle.st-dark button[aria-pressed=true] { color:white }\n@media(prefers-reduced-motion:reduce){.st-toggle,.st-toggle::before {transition:none}}\n","slider-toggle/slider-toggle.component.spec.ts":"import { TestBed } from '@angular/core/testing';\nimport { SliderToggleComponent } from './slider-toggle.component';\n\ndescribe('SliderToggleComponent', () => {\n  it('updates the view on selection', () => {\n    const fixture = TestBed.createComponent(SliderToggleComponent);\n    fixture.detectChanges();\n    const root: HTMLElement = fixture.nativeElement;\n    root.querySelectorAll('button')[1].click();\n    fixture.detectChanges();\n    expect(fixture.componentInstance.dark()).toBeTrue();\n    expect(root.querySelectorAll('button')[1].getAttribute('aria-pressed')).toBe('true');\n  });\n});\n","support-inbox/support-inbox.component.ts":"import { Component, Input } from '@angular/core';\n\nexport interface Ticket {\n  id: number;\n  title: string;\n  requester: string;\n  status: 'Open' | 'Pending' | 'Closed';\n  priority: 'High' | 'Low';\n  updated: string;\n  tag: 'Billing' | 'Bug' | 'Onboarding';\n  owner: 'mine' | 'other' | 'unassigned';\n}\n\nconst examples: Ticket[] = [\n  {id:4821,title:\"Can't export invoices as CSV\",requester:'Marcus Boyle',status:'Open',priority:'High',updated:'12 minutes ago',tag:'Billing',owner:'mine'},\n  {id:4819,title:'Team seats not syncing after upgrade',requester:'Priya Natarajan',status:'Open',priority:'High',updated:'41 minutes ago',tag:'Bug',owner:'mine'},\n  {id:4812,title:'Question about annual billing discount',requester:'Owen Baptiste',status:'Pending',priority:'Low',updated:'3 hours ago',tag:'Billing',owner:'mine'},\n  {id:4790,title:'Feature request: dark mode for reports',requester:'Freya Lindqvist',status:'Pending',priority:'Low',updated:'1 day ago',tag:'Onboarding',owner:'mine'}\n];\nconst subjects = ['Update billing address','Dashboard fails to load','Invite a new teammate','Request a receipt','Search results missing','Set up a workspace'];\nconst people = ['Asha Rao','Noah Liu','Mia Jones','Ravi Shah','Ivy Park','Ben Diaz','Lily Chen'];\nfor (let i=0; i<37; i++) {\n  examples.push({\n    id:4789-i, title:subjects[i%6], requester:people[i%7],\n    status:i>=33?'Closed':i%4===0?'Pending':'Open', priority:i%3===1?'High':'Low',\n    updated:(2+Math.floor(i/3))+' days ago', tag:i%3===0?'Billing':i%3===1?'Bug':'Onboarding',\n    owner:i<11?'unassigned':i===33?'mine':'other'\n  });\n}\n\n@Component({\n  selector:'ui-support-inbox',\n  standalone:true,\n  templateUrl:'./support-inbox.component.html',\n  styleUrl:'./support-inbox.component.scss'\n})\nexport class SupportInboxComponent {\n  @Input() dark = false;\n  @Input() set tickets(value: readonly Ticket[]) { this.data = value; this.page = 0; }\n  data: readonly Ticket[] = examples;\n  queues = ['My tickets','Unassigned','All open','Closed'];\n  tags = ['Billing','Bug','Onboarding'];\n  filters = ['All','Open','Pending','Closed'];\n  queue = 'My tickets';\n  status = 'All';\n  query = '';\n  page = 0;\n  size = 4;\n\n  choose(queue: string) {\n    this.queue = queue;\n    this.status = queue==='Closed'?'Closed':'All';\n    this.page = 0;\n  }\n  filter(status: string) {\n    if (this.queue==='Closed' && status!=='Closed') this.queue='All open';\n    if (this.queue==='All open' && status==='Closed') this.queue='Closed';\n    this.status = status;\n    this.page = 0;\n  }\n  search(text: string) { this.query = text; this.page = 0; }\n  matches(t: Ticket, queue: string) {\n    if (queue==='Closed') return t.status==='Closed';\n    if (queue==='All open') return t.status!=='Closed';\n    if (queue==='My tickets') return t.owner==='mine';\n    if (queue==='Unassigned') return t.owner==='unassigned';\n    return t.tag===queue;\n  }\n  count(queue: string) {\n    return this.data.filter(t=>this.matches(t,queue) && t.status!=='Closed').length;\n  }\n  get results() {\n    const term = this.query.trim().toLowerCase();\n    return this.data.filter(t=>this.matches(t,this.queue)\n      && (this.status==='All'?t.status!=='Closed':t.status===this.status)\n      && [t.title,t.requester,'#'+t.id].join(' ').toLowerCase().includes(term));\n  }\n  get visible() { return this.results.slice(this.page*this.size,(this.page+1)*this.size); }\n  get summary() {\n    const total = this.results.length;\n    if (!total) return 'No matching tickets';\n    if (this.queue==='My tickets' && this.status==='All' && !this.query && total<=this.size)\n      return 'Showing '+total+' of '+this.count('All open')+' open tickets';\n    return 'Showing '+(this.page*this.size+1)+'–'+Math.min((this.page+1)*this.size,total)+' of '+total+' tickets';\n  }\n}\n","support-inbox/support-inbox.component.html":"<div class=\"si\" [class.si-night]=\"dark\">\n  <div class=\"si-layout\">\n    <div class=\"si-rail\">\n      @for (q of queues; track q) {\n        <button type=\"button\" [attr.aria-pressed]=\"queue===q\" (click)=\"choose(q)\">\n          {{ q }} @if (q!=='Closed') { <span>{{ count(q) }}</span> }\n        </button>\n      }\n      <div class=\"si-label\">Tags</div>\n      @for (tag of tags; track tag) {\n        <button type=\"button\" [attr.aria-pressed]=\"queue===tag\" (click)=\"choose(tag)\">\n          <span [attr.data-dot]=\"tag\"></span>{{ tag }}\n        </button>\n      }\n    </div>\n    <div class=\"si-body\">\n      <div class=\"si-head\">\n        <div class=\"si-top\"><strong>{{ queue }}</strong>\n          <input type=\"search\" aria-label=\"Search tickets\" placeholder=\"Search tickets…\" [value]=\"query\" (input)=\"search($any($event.target).value)\">\n        </div>\n        <div class=\"si-filters\">\n          @for (f of filters; track f) {\n            <button type=\"button\" [attr.aria-pressed]=\"status===f\" (click)=\"filter(f)\">{{ f }}</button>\n          }\n        </div>\n      </div>\n      <div class=\"si-content\">\n        <div class=\"si-box\" role=\"region\" tabindex=\"0\" aria-label=\"Ticket list\">\n          <table>\n            <thead><tr><th>Ticket</th><th>Requester</th><th>Status</th><th>Priority</th><th>Updated</th></tr></thead>\n            <tbody>\n              @for (t of visible; track t.id) {\n                <tr>\n                  <td>{{ t.title }}<small>#{{ t.id }}</small></td><td>{{ t.requester }}</td>\n                  <td><span [attr.data-pill]=\"t.status\">{{ t.status }}</span></td>\n                  <td><span [attr.data-pill]=\"t.priority\">{{ t.priority }}</span></td>\n                  <td>{{ t.updated }}</td>\n                </tr>\n              }\n            </tbody>\n          </table>\n        </div>\n        <div class=\"si-foot\">\n          <span role=\"status\">{{ summary }}</span>\n          <button type=\"button\" aria-label=\"Previous page\" [disabled]=\"page===0\" (click)=\"page=page-1\">‹</button>\n          <button type=\"button\" aria-label=\"Next page\" [disabled]=\"(page+1)*size>=results.length\" (click)=\"page=page+1\">›</button>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>\n","support-inbox/support-inbox.component.scss":".si {\n  --paper:#fff; --wash:#f9fafb; --line:#e5e7eb; --ink:#111827; --sub:#525d6c;\n  --selected:#eef2ff; --accent:#4338ca;\n  container-type:inline-size; font:13px/1.4 system-ui,sans-serif; color:var(--ink);\n}\n.si.si-night {\n  color-scheme:dark; --paper:#111827; --wash:#090f1d; --line:#30394a;\n  --ink:#f1f5f9; --sub:#b5c1d3; --selected:#242e55; --accent:#c7d2fe;\n}\n.si * { box-sizing:border-box }\n.si-layout { display:grid; grid-template-columns:18% minmax(0,1fr); background:var(--wash); min-height:570px }\n.si-rail { padding:12px 10px; background:var(--paper); border-right:1px solid var(--line) }\n.si button { display:flex; align-items:center; gap:8px; border:0; background:none; color:var(--sub); cursor:pointer; padding:7px 10px; font:inherit; border-radius:6px }\n.si button:hover:not(:disabled),.si tbody tr:hover { background:var(--selected) }\n.si-rail button { width:100%; margin-bottom:3px }\n.si-rail button[aria-pressed=true] { background:var(--selected); color:var(--accent); font-weight:600 }\n.si-rail span:not([data-dot]) { margin-left:auto; padding:2px 7px; font-size:11px; background:var(--wash); border-radius:20px }\n.si-label { text-transform:uppercase; color:var(--sub); font-size:11px; margin:24px 10px 6px }\n.si [data-dot] { width:8px; height:8px; border-radius:50%; background:#f43f5e }\n.si [data-dot=Bug] { background:#f59e0b }\n.si [data-dot=Onboarding] { background:#10b981 }\n.si-head { background:var(--paper); border-bottom:1px solid var(--line); padding:14px 22px }\n.si-top,.si-foot,.si-filters { display:flex; align-items:center; gap:6px; flex-wrap:wrap }\n.si-top strong { font-size:17px; letter-spacing:-.4px }\n.si-top input { margin-left:auto; width:174px; font:12px system-ui; color:inherit; background:var(--paper); border:1px solid var(--line); padding:7px 10px; border-radius:6px }\n.si-filters { margin-top:10px; gap:4px }\n.si-filters button { font-size:12px; padding:5px 10px }\n.si .si-filters button[aria-pressed=true] { background:var(--ink); color:var(--paper) }\n.si-content { padding:22px }\n.si-box { overflow:auto; border:1px solid var(--line); border-radius:7px; background:var(--paper) }\n.si table { width:100%; text-align:left; border-collapse:collapse; color:var(--sub); font:inherit }\n.si th,.si td { padding:11px 14px; white-space:nowrap }\n.si th { font-size:12px; font-weight:500; background:var(--wash) }\n.si td { border-top:1px solid var(--line) }\n.si td:first-child { width:40%; min-width:185px; white-space:normal; overflow-wrap:anywhere; font-weight:500; color:var(--ink) }\n.si td small { display:block; font-size:11px; color:var(--sub); font-weight:400 }\n.si [data-pill] { padding:2px 9px; border-radius:20px; font-size:11px; background:#f3f4f6; color:#374151 }\n.si [data-pill=Open] { background:#dbeafe; color:#1d4ed8 }\n.si [data-pill=Pending] { background:#fef3c7; color:#92400e }\n.si [data-pill=High] { background:#ffe4e6; color:#b91c1c }\n.si [data-pill=Closed] { background:#d1fae5; color:#065f46 }\n.si-foot { margin-top:15px; font-size:12px; color:var(--sub) }\n.si-foot span { margin-right:auto }\n.si-foot button { justify-content:center; width:30px; height:30px; border:1px solid var(--line); font-size:16px }\n.si button:disabled { opacity:.4; cursor:default }\n@container (max-width:970px) {\n  .si-layout { grid-template-columns:152px minmax(0,1fr) }\n  .si-content,.si-head { padding:14px }\n  .si th,.si td { padding:10px 8px }\n  .si-rail { padding:10px 5px }\n}\n@container (max-width:760px) {\n  .si-layout { display:block; min-height:480px }\n  .si-rail { display:flex; flex-wrap:wrap; border:0; border-bottom:1px solid var(--line); padding:8px }\n  .si-rail button { width:auto; padding:6px; font-size:12px }\n  .si-label { display:none }\n  .si-top input { width:140px }\n  .si-content,.si-head { padding:10px }\n  .si-filters button { padding:5px 7px }\n}\n","support-inbox/support-inbox.component.spec.ts":"import { SupportInboxComponent } from './support-inbox.component';\n\ndescribe('SupportInboxComponent', () => {\n  it('filters tickets and resets paging when searching', () => {\n    const inbox = new SupportInboxComponent();\n    expect(inbox.visible.length).toBe(4);\n    inbox.choose('All open');\n    expect(inbox.results.length).toBe(37);\n    inbox.page=1;\n    inbox.search('#4821');\n    expect(inbox.page).toBe(0);\n    expect(inbox.visible[0].requester).toBe('Marcus Boyle');\n    inbox.search('');\n    inbox.filter('Closed');\n    expect(inbox.visible.every(t=>t.status==='Closed')).toBeTrue();\n  });\n});\n","menu/menu.component.ts":"import { Component, input, model } from '@angular/core';\n\nexport interface MenuItem {\n  id: string;\n  label: string;\n  icon?: string; // SVG path in a 24 by 24 viewBox\n  badge?: string;\n  disabled?: boolean;\n  children?: MenuItem[];\n}\n\nexport const basicMenu: MenuItem[] = [\n  {id:'one', label:'Item 1'},\n  {id:'two', label:'Item 2'},\n  {id:'three', label:'Item 3'}\n];\n\nexport const workspaceMenu: MenuItem[] = [\n  {id:'home',label:'Home',icon:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z'},\n  {id:'inbox',label:'Inbox',badge:'12',icon:'M3 5h18v14H3z M3 6l9 7 9-7'},\n  {id:'projects',label:'Projects',icon:'M3 5h7l2 3h9v12H3Z',children:[\n    {id:'recent',label:'Recent'},\n    {id:'starred',label:'Starred',badge:'3'},\n    {id:'archive',label:'Archive'}\n  ]},\n  {id:'team',label:'Team',disabled:true,icon:'M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M5 20a7 6 0 0 1 14 0Z'}\n];\n\n@Component({\n  selector: 'ui-menu',\n  standalone: true,\n  templateUrl: './menu.component.html',\n  styleUrl: './menu.component.scss'\n})\nexport class MenuComponent {\n  readonly items = input<readonly MenuItem[]>(basicMenu);\n  readonly layout = input<'vertical'|'horizontal'|'responsive'>('vertical');\n  readonly size = input<'xs'|'sm'|'md'|'lg'|'xl'>('md');\n  readonly label = input('Menu');\n  readonly dark = input(false);\n  readonly selected = model('');\n}\n","menu/menu.component.html":"<div class=\"dm-shell\" [class.dm-night]=\"dark()\">\n  <ul class=\"dm-list\" [attr.aria-label]=\"label()\" [attr.data-layout]=\"layout()\" [attr.data-size]=\"size()\">\n    @for (item of items(); track item.id) {\n      <li>\n        @if (item.children?.length && !item.disabled) {\n          <details open>\n            <summary>\n              @if (item.icon) {\n                <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path [attr.d]=\"item.icon\"/></svg>\n              }\n              {{ item.label }}\n            </summary>\n            <ul>\n              @for (child of item.children; track child.id) {\n                <li>\n                  <button type=\"button\" [disabled]=\"!!child.disabled\" [attr.aria-pressed]=\"selected()===child.id\" (click)=\"selected.set(child.id)\">\n                    {{ child.label }}\n                    @if (child.badge) { <span>{{ child.badge }}</span> }\n                  </button>\n                </li>\n              }\n            </ul>\n          </details>\n        } @else {\n          <button type=\"button\" [disabled]=\"!!item.disabled\" [attr.aria-pressed]=\"selected()===item.id\" (click)=\"selected.set(item.id)\">\n            @if (item.icon) {\n              <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path [attr.d]=\"item.icon\"/></svg>\n            }\n            {{ item.label }}\n            @if (item.badge) { <span>{{ item.badge }}</span> }\n          </button>\n        }\n      </li>\n    }\n  </ul>\n</div>\n","menu/menu.component.scss":".dm-shell {\n  container-type:inline-size;\n  --dm-bg:#f1f1f1; --dm-fg:#18181b; --dm-hover:#0000000d;\n  font-family:system-ui,sans-serif;\n}\n.dm-shell.dm-night { --dm-bg:#191e24; --dm-fg:#e5e7eb; --dm-hover:#ffffff14 }\n.dm-list,.dm-list ul { padding:0; margin:0; list-style:none }\n.dm-list {\n  box-sizing:border-box; display:flex; flex-direction:column; align-items:stretch;\n  padding:8px; width:min(224px,100%); background:var(--dm-bg); color:var(--dm-fg);\n  border-radius:16px; margin:auto; font-size:14px;\n}\n.dm-list[data-size=xs] { font-size:11px }\n.dm-list[data-size=sm] { font-size:12px }\n.dm-list[data-size=lg] { font-size:16px }\n.dm-list[data-size=xl] { font-size:18px }\n.dm-list[data-layout=horizontal] { flex-direction:row; flex-wrap:wrap; width:fit-content; align-items:flex-start }\n@container (min-width:560px) {\n  .dm-list[data-layout=responsive] { flex-direction:row; flex-wrap:wrap; width:fit-content; align-items:flex-start }\n}\n.dm-list :is(button,summary) {\n  box-sizing:border-box; display:flex; gap:.65em; align-items:center; border:0;\n  background:transparent; width:100%; padding:.45em .9em; color:inherit;\n  border-radius:8px; font:inherit; line-height:1.45; text-align:start;\n  cursor:pointer; transition:background .15s; overflow-wrap:anywhere;\n}\n.dm-list summary::-webkit-details-marker { display:none }\n.dm-list summary::after {\n  content:\"\"; width:.42em; height:.42em; border-right:2px solid; border-bottom:2px solid;\n  margin-inline-start:auto; transform:rotate(45deg); transition:transform .16s;\n}\n.dm-list details[open] summary::after { transform:rotate(225deg) }\n.dm-list ul { margin-inline-start:1.3em; padding-inline-start:.6em; border-inline-start:1px solid var(--dm-hover) }\n.dm-list svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }\n.dm-list span { margin-inline-start:auto; border:1px solid; border-radius:20px; padding:0 .6em; font-size:.82em }\n.dm-list :is(button:enabled,summary):hover { background:var(--dm-hover) }\n.dm-list button[aria-pressed=true],.dm-list button[aria-pressed=true]:hover { background:var(--dm-fg); color:var(--dm-bg) }\n.dm-list button:disabled { opacity:.42; cursor:not-allowed }\n.dm-list :focus-visible { outline:2px solid currentColor; outline-offset:1px }\n@media(prefers-reduced-motion:reduce) { .dm-list :is(button,summary),.dm-list summary::after { transition:none } }\n","menu/menu.component.spec.ts":"import { TestBed } from '@angular/core/testing';\nimport { MenuComponent, workspaceMenu } from './menu.component';\n\ndescribe('MenuComponent', () => {\n  it('selects a child and ignores disabled items', () => {\n    const fixture = TestBed.createComponent(MenuComponent);\n    fixture.componentRef.setInput('items', workspaceMenu);\n    fixture.detectChanges();\n    const root: HTMLElement = fixture.nativeElement;\n    root.querySelector<HTMLButtonElement>('details button')!.click();\n    root.querySelector<HTMLButtonElement>('button:disabled')!.click();\n    fixture.detectChanges();\n    expect(fixture.componentInstance.selected()).toBe('recent');\n    expect(root.querySelector('details button')?.getAttribute('aria-pressed')).toBe('true');\n  });\n});\n","kanban/kanban.component.ts":"import { Component, model } from '@angular/core';\n\nexport interface BoardCard {\n  id: string;\n  title: string;\n  owner: string;\n  progress: number;\n}\nexport interface BoardColumn {\n  title: string;\n  description: string;\n  cards: BoardCard[];\n}\n\nexport function sampleBoard(): BoardColumn[] {\n  return [\n    {title:'To do',description:'Ready to start',cards:[\n      {id:'01',title:'Map the onboarding flow',owner:'Asha Rao',progress:0},\n      {id:'02',title:'Plan usability interviews',owner:'Jon Lee',progress:10},\n      {id:'03',title:'Review pricing copy',owner:'Mia Chen',progress:0}\n    ]},\n    {title:'In progress',description:'Currently being worked on',cards:[\n      {id:'04',title:'Build the project dashboard',owner:'Mia Chen',progress:65},\n      {id:'05',title:'Refine search filters',owner:'Jon Lee',progress:40}\n    ]},\n    {title:'Done',description:'Completed and reviewed',cards:[\n      {id:'06',title:'Publish design tokens',owner:'Asha Rao',progress:100},\n      {id:'07',title:'Test keyboard navigation',owner:'Sam Patel',progress:100}\n    ]}\n  ];\n}\n\n// Index -1 denotes the column itself. A missing destination index appends a card.\nexport function moveBoard(board: BoardColumn[], from: number, index: number,\n                          to: number, position?: number): BoardColumn[] {\n  if (!board[from] || !board[to]) return board;\n  const copy = board.slice();\n  if (index === -1) {\n    if (from === to) return board;\n    copy.splice(to, 0, ...copy.splice(from, 1));\n    return copy;\n  }\n  if (!board[from].cards[index]) return board;\n  copy[from] = {...board[from], cards: board[from].cards.slice()};\n  if (to !== from) copy[to] = {...board[to], cards: board[to].cards.slice()};\n  const [card] = copy[from].cards.splice(index, 1);\n  const dest = copy[to].cards;\n  dest.splice(position ?? dest.length, 0, card);\n  return copy;\n}\n\n@Component({\n  selector: 'ui-kanban',\n  standalone: true,\n  templateUrl: './kanban.component.html',\n  styleUrl: './kanban.component.scss'\n})\nexport class KanbanComponent {\n  readonly columns = model<BoardColumn[]>(sampleBoard());\n  drag?: {from:number; index:number};\n  over = -1;\n\n  start(event: DragEvent, from: number, index: number) {\n    this.drag = {from,index};\n    event.dataTransfer?.setData('text/plain', this.columns()[from].cards[index]?.title ?? this.columns()[from].title);\n  }\n  end() { this.drag = undefined; this.over = -1; }\n  hover(event: DragEvent, to: number) {\n    if (this.drag) { event.preventDefault(); this.over = to; }\n  }\n  drop(event: DragEvent, to: number, position?: number) {\n    event.preventDefault();\n    event.stopPropagation();\n    if (this.drag) this.move(this.drag.from, this.drag.index, to, position);\n    this.end();\n  }\n  move(from: number, index: number, to: number, position?: number) {\n    this.columns.update(board => moveBoard(board, from, index, to, position));\n  }\n  initials(name: string) { return name.trim().split(/s+/).map(word=>word[0]).slice(0,2).join(''); }\n}\n","kanban/kanban.component.html":"<div class=\"kb-board\" role=\"group\" aria-label=\"Kanban board\" (dragend)=\"end()\">\n  @for (col of columns(); track col.title; let c = $index) {\n    <div class=\"kb-column\" [class.kb-over]=\"over===c\" (dragover)=\"hover($event,c)\" (drop)=\"drop($event,c)\">\n      <div class=\"kb-head\" draggable=\"true\" (dragstart)=\"start($event,c,-1)\">\n        <div class=\"kb-title\">{{ col.title }} <span>{{ col.cards.length }}</span>\n          <select [attr.aria-label]=\"'Move column '+col.title\" [value]=\"c\" (change)=\"move(c,-1,+$any($event.target).value)\">\n            @for (target of columns(); track $index) {\n              <option [value]=\"$index\" [selected]=\"$index===c\">{{ $index+1 }}</option>\n            }\n          </select>\n        </div>\n        <div class=\"kb-desc\">{{ col.description }}</div>\n      </div>\n      @for (card of col.cards; track card.id; let i = $index) {\n        <div class=\"kb-card\" draggable=\"true\" (dragstart)=\"start($event,c,i)\" (drop)=\"drop($event,c,i)\">\n          <div class=\"kb-title\">{{ card.title }}</div>\n          <div class=\"kb-progress\">\n            <progress [value]=\"card.progress\" max=\"100\" [attr.aria-label]=\"card.title\"></progress>\n            {{ card.progress }}%\n          </div>\n          <div class=\"kb-meta\">\n            <span [title]=\"card.owner\" [attr.aria-label]=\"card.owner\">{{ initials(card.owner) }}</span>\n            <select [attr.aria-label]=\"'Move '+card.title\" [value]=\"c\" (change)=\"move(c,i,+$any($event.target).value)\">\n              @for (target of columns(); track $index) {\n                <option [value]=\"$index\" [selected]=\"$index===c\">{{ target.title }}</option>\n              }\n            </select>\n          </div>\n        </div>\n      } @empty {\n        <div class=\"kb-empty\">Drop a card here</div>\n      }\n    </div>\n  }\n</div>\n","kanban/kanban.component.scss":".kb-board {\n  display:flex; gap:14px; overflow:auto; padding:5px 5px 16px; align-items:stretch;\n  color:var(--kb-ink,#18181b); font:14px/1.45 system-ui,sans-serif;\n  --edge:var(--kb-border,#e4e4e7); --secondary:var(--kb-muted,#62626c);\n}\n.kb-column {\n  flex:1 0 228px; padding:6px; border-radius:17px; background:var(--kb-frame,#f4f4f5);\n  border:1px solid var(--edge); min-width:0; box-sizing:border-box;\n}\n.kb-column.kb-over { outline:2px solid #818cf8 }\n.kb-head { padding:8px 9px 12px; cursor:grab }\n.kb-title,.kb-progress,.kb-meta { display:flex; gap:8px; align-items:center }\n.kb-title { font-weight:600; letter-spacing:-.25px; overflow-wrap:anywhere }\n.kb-title span { font-size:11px; border-radius:7px; padding:1px 6px; background:var(--kb-paper,#fff); border:1px solid var(--edge) }\n.kb-desc,.kb-progress,.kb-empty { font-size:12px; color:var(--secondary) }\n.kb-desc { margin-top:4px }\n.kb-card { background:var(--kb-paper,#fff); border-radius:12px; padding:15px; border:1px solid var(--edge); cursor:grab; box-shadow:0 1px 2px #18181b09 }\n.kb-card+.kb-card { margin-top:6px }\n.kb-card:hover { border-color:#a1a1aa }\n.kb-progress { margin:14px 0; font-variant-numeric:tabular-nums }\n.kb-board progress { appearance:none; border:0; flex:1; width:0; height:5px; border-radius:8px; background:var(--edge); overflow:hidden }\n.kb-board progress::-webkit-progress-bar { background:var(--edge) }\n.kb-board progress::-webkit-progress-value { background:var(--kb-accent,currentColor); border-radius:8px }\n.kb-board progress::-moz-progress-bar { background:var(--kb-accent,currentColor) }\n.kb-meta span { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; font-size:10px; font-weight:650; background:#e0e7ff; color:#3730a3 }\n.kb-board select { margin-left:auto; background:var(--kb-paper,#fff); color:var(--secondary); font:500 11px system-ui; cursor:pointer; border:1px solid var(--edge); padding:4px; border-radius:6px; max-width:70% }\n.kb-empty { padding:28px 4px; border:1px dashed var(--edge); text-align:center; border-radius:12px }\n","kanban/kanban.component.spec.ts":"import { moveBoard, sampleBoard } from './kanban.component';\n\ndescribe('Kanban moves', () => {\n  it('moves cards without changing the parent data', () => {\n    const source = sampleBoard();\n    const result = moveBoard(source, 0, 0, 1, 1);\n    expect(result[1].cards[1].id).toBe('01');\n    expect(source[0].cards.length).toBe(3);\n    expect(result[0].cards.length).toBe(2);\n  });\n  it('reorders columns and cards', () => {\n    const board = moveBoard(sampleBoard(), 0, -1, 2);\n    expect(board[2].title).toBe('To do');\n    expect(moveBoard(board, 2, 0, 2, 2)[2].cards[2].id).toBe('01');\n  });\n});\n"};
+const $=s=>document.querySelector(s),id=s=>$('#'+s),row=$('.mp-row'),card=$('.mp');
+let n=4,k=0;
+function build(){
+ row.replaceChildren();row.setAttribute('aria-valuemax',n);
+ for(let i=0;i<n;i++)row.insertAdjacentHTML('beforeend','<span class="mp-dot"><span>'+(i+1)+'</span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"> <path d="M4.5 10.5 8.5 14.5 16 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/> </svg></span>'+(i<n-1?'<span class="mp-bar"></span>':''));
+ paint()
+}
+function paint(){
+ [...row.children].forEach((el,i)=>el.classList.toggle('done',i<2*k));
+ row.setAttribute('aria-valuenow',k);id('prev').disabled=!k;id('next').textContent=k===n?'Reset':'Next';
+ id('title').textContent=k===n?'All steps complete':'Step '+(k+1)+' of '+n;
+ id('status').textContent=k+' of '+n+' completed'
+}
+id('next').onclick=()=>{k=(k+1)%(n+1);paint()};id('prev').onclick=()=>{k=Math.max(0,k-1);paint()};id('steps').onchange=e=>{n=+e.target.value;k=0;build()};build();
+id('accent').oninput=e=>card.style.setProperty('--mp-accent',e.target.value);
+
+
+function view(code){id('demo').hidden=code||current!=='morph-progress';for(const el of document.querySelectorAll('.added'))el.hidden=code||el.id!==current;id('chips').hidden=code||!isChip();id('source').hidden=!code;for(let key of ['theme','mobile'])id(key).hidden=code;id('code').classList.toggle('active',code);id('preview').classList.toggle('active',!code)}
+id('preview').onclick=()=>view(false);id('code').onclick=()=>view(true);
+
+id('file').onchange=()=>{$('pre').textContent=files[id('file').value];id('copy').textContent='Copy'};id('file').onchange();
+id('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pre').textContent);id('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('pre'));id('copy').textContent='Press Ctrl+C'}};
+function save(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+id('download').onclick=()=>save(id('file').value.split('/').pop(),$('pre').textContent);
+
+const group=$('.ct-group'),buttons=[...group.children],stage=$('#chips article'),scroll=$('.ct-scroll');
+let active=0;
+function place(){
+ const btn=buttons[active];
+ if(!btn.offsetWidth)return;
+ group.style.setProperty('--chip-left',btn.offsetLeft+'px');
+ group.style.setProperty('--chip-width',btn.offsetWidth+'px');
+}
+function selectChip(i){
+ active=(i+buttons.length)%buttons.length;
+ buttons.forEach((b,j)=>{b.tabIndex=j===active?0:-1;b.setAttribute('aria-checked',j===active)});
+ place()
+}
+buttons.forEach((b,i)=>{
+ b.onclick=()=>selectChip(i);
+ b.onkeydown=e=>{
+ const next={Home:0,End:buttons.length-1,ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-1,ArrowDown:i+1}[e.key];
+ if(next===undefined)return;
+ e.preventDefault();selectChip(next);buttons[active].focus()
+ }
+});
+const observer=new ResizeObserver(place);
+buttons.forEach(b=>observer.observe(b));
+selectChip(0);
+id('tint').oninput=e=>group.style.setProperty('--chip-accent',e.target.value);
+id('reset').onclick=()=>{group.style.removeProperty('--chip-accent');id('tint').value='#7c3aed';selectChip(0);scroll.scrollLeft=0};
+
+const isChip=()=>current==='chip-tabs';
+const panel=()=>id(isChip()?'chips':current==='morph-progress'?'demo':current);
+const frame=()=>isChip()?scroll:current==='morph-progress'?card:panel().querySelector('.frame');
+function show(){
+ const entry=selectedComponent();
+ $('main b').textContent=entry.number+' / '+(entry.category|| (isChip()?'tabs':'progress')).toUpperCase();
+ id('componentTitle').textContent=entry.name;
+ id('file').replaceChildren();
+ for(const key in files)if(key.startsWith(current+'/'))id('file').add(new Option(key,key));
+ id('file').add(new Option('README.md','README.md'));
+ id('file').onchange();
+ syncTheme();
+ id('mobile').classList.toggle('active',frame().style.maxWidth==='360px');
+ view(false);place()
+}
+function syncTheme(){
+ const dark=isChip()?!stage.classList.contains('light'):panel().querySelector('article').classList.contains('dark');
+ id('theme').textContent=dark?'Light':'Dark';
+ if(current==='menu')$('.dm-shell').classList.toggle('dm-night',dark);
+ if(current==='support-inbox')$('.si').classList.toggle('si-night',dark);
+ if(current==='slider-toggle'){
+  $('.st-toggle').classList.toggle('st-dark',dark);
+  document.querySelectorAll('.st-toggle button').forEach((b,i)=>b.setAttribute('aria-pressed',!!i===dark))
+ }
+}
+id('theme').onclick=()=>{
+ if(isChip())stage.classList.toggle('light');
+ else panel().querySelector('article').classList.toggle('dark');
+ syncTheme()
+};
+document.querySelectorAll('.st-toggle button').forEach((b,i)=>b.onclick=()=>{
+ $('#slider-toggle article').classList.toggle('dark',!!i);syncTheme()
+});
+id('mobile').onclick=e=>frame().style.maxWidth=e.target.classList.toggle('active')?'360px':'';
+id('notify').onclick=()=>{
+ const toast=id('toast').content.firstElementChild.cloneNode(true);
+ const list=$('.sn-list');
+ list.prepend(toast);list.scrollTop=0;
+ const hide=()=>{clearTimeout(timer);toast.classList.add('sn-out');setTimeout(()=>toast.remove(),200)};
+ const timer=setTimeout(hide,5000);
+ toast.querySelector('button').onclick=hide
+};
+const headings=[...document.querySelectorAll('.ss-table th')];
+let sorted=1,order=1;
+headings.forEach((h,i)=>h.querySelector('button').onclick=()=>{
+ order=sorted===i?-order:1;sorted=i;
+ headings.forEach((th,j)=>{
+  th.removeAttribute('aria-sort');
+  th.querySelector('span').textContent=i===j?(order===1?'↑':'↓'):'↕'
+ });
+ h.setAttribute('aria-sort',order===1?'ascending':'descending');
+ const body=$('.ss-table tbody'),rows=[...body.rows];
+ const before=new Map(rows.map(r=>[r,r.getBoundingClientRect().top]));
+ const value=r=>i===0?r.querySelector('.ss-person div').firstChild.textContent:r.cells[i].textContent.trim();
+ rows.sort((a,b)=>order*value(a).localeCompare(value(b),undefined,{numeric:true}));
+ body.append(...rows);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const r of rows){
+  r.getAnimations().forEach(a=>a.cancel());
+  const delta=before.get(r)-r.getBoundingClientRect().top;
+  if(delta)r.animate([{transform:'translateY('+delta+'px)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'})
+ }
+});
+
+{
+
+
+                  
+             
+                
+                    
+                                        
+                           
+                  
+                                        
+                                         
+ 
+
+const examples           = [
+  {id:4821,title:"Can't invoices as CSV",requester:'Marcus Boyle',status:'Open',priority:'High',updated:'12 minutes ago',tag:'Billing',owner:'mine'},
+  {id:4819,title:'Team seats not syncing after upgrade',requester:'Priya Natarajan',status:'Open',priority:'High',updated:'41 minutes ago',tag:'Bug',owner:'mine'},
+  {id:4812,title:'Question about annual billing discount',requester:'Owen Baptiste',status:'Pending',priority:'Low',updated:'3 hours ago',tag:'Billing',owner:'mine'},
+  {id:4790,title:'Feature request: dark mode for reports',requester:'Freya Lindqvist',status:'Pending',priority:'Low',updated:'1 day ago',tag:'Onboarding',owner:'mine'}
+];
+const subjects = ['Update billing address','Dashboard fails to load','Invite a new teammate','Request a receipt','Search results missing','Set up a workspace'];
+const people = ['Asha Rao','Noah Liu','Mia Jones','Ravi Shah','Ivy Park','Ben Diaz','Lily Chen'];
+for (let i=0; i<37; i++) {
+  examples.push({
+    id:4789-i, title:subjects[i%6], requester:people[i%7],
+    status:i>=33?'Closed':i%4===0?'Pending':'Open', priority:i%3===1?'High':'Low',
+    updated:(2+Math.floor(i/3))+' days ago', tag:i%3===0?'Billing':i%3===1?'Bug':'Onboarding',
+    owner:i<11?'unassigned':i===33?'mine':'other'
+  });
+}
+
+class SupportInboxComponent {
+  dark = false;
+  set tickets(value                   ) { this.data = value; this.page = 0; }
+  data                    = examples;
+  queues = ['My tickets','Unassigned','All open','Closed'];
+  tags = ['Billing','Bug','Onboarding'];
+  filters = ['All','Open','Pending','Closed'];
+  queue = 'My tickets';
+  status = 'All';
+  query = '';
+  page = 0;
+  size = 4;
+
+  choose(queue        ) {
+    this.queue = queue;
+    this.status = queue==='Closed'?'Closed':'All';
+    this.page = 0;
+  }
+  filter(status        ) {
+    if (this.queue==='Closed' && status!=='Closed') this.queue='All open';
+    if (this.queue==='All open' && status==='Closed') this.queue='Closed';
+    this.status = status;
+    this.page = 0;
+  }
+  search(text        ) { this.query = text; this.page = 0; }
+  matches(t        , queue        ) {
+    if (queue==='Closed') return t.status==='Closed';
+    if (queue==='All open') return t.status!=='Closed';
+    if (queue==='My tickets') return t.owner==='mine';
+    if (queue==='Unassigned') return t.owner==='unassigned';
+    return t.tag===queue;
+  }
+  count(queue        ) {
+    return this.data.filter(t=>this.matches(t,queue) && t.status!=='Closed').length;
+  }
+  get results() {
+    const term = this.query.trim().toLowerCase();
+    return this.data.filter(t=>this.matches(t,this.queue)
+      && (this.status==='All'?t.status!=='Closed':t.status===this.status)
+      && [t.title,t.requester,'#'+t.id].join(' ').toLowerCase().includes(term));
+  }
+  get visible() { return this.results.slice(this.page*this.size,(this.page+1)*this.size); }
+  get summary() {
+    const total = this.results.length;
+    if (!total) return 'No matching tickets';
+    if (this.queue==='My tickets' && this.status==='All' && !this.query && total<=this.size)
+      return 'Showing '+total+' of '+this.count('All open')+' open tickets';
+    return 'Showing '+(this.page*this.size+1)+'–'+Math.min((this.page+1)*this.size,total)+' of '+total+' tickets';
+  }
+}
+
+const inbox=new SupportInboxComponent(),root=id('support-inbox'),get=selector=>root.querySelector(selector);
+function makeButton(name,action,group){
+ const button=document.createElement('button');
+ button.type='button';button.textContent=name;
+ button.onclick=()=>{action(name);draw()};
+ button.dataset.group=group;button.dataset.name=name;
+ return button
+}
+for(const q of inbox.queues){
+ const b=makeButton(q,x=>inbox.choose(x),'queue');
+ if(q!=='Closed'){const count=document.createElement('span');count.textContent=inbox.count(q);b.append(count)}
+ get('.si-rail').append(b)
+}
+get('.si-rail').insertAdjacentHTML('beforeend','<div class="si-label">Tags</div>');
+for(const tag of inbox.tags){
+ const b=makeButton(tag,x=>inbox.choose(x),'queue');
+ const dot=document.createElement('span');dot.dataset.dot=tag;b.prepend(dot);get('.si-rail').append(b)
+}
+for(const f of inbox.filters)get('.si-filters').append(makeButton(f,x=>inbox.filter(x),'status'));
+const [prevPage,nextPage]=root.querySelectorAll('.si-foot button');
+prevPage.onclick=()=>{inbox.page--;draw()};
+nextPage.onclick=()=>{inbox.page++;draw()};
+get('input').oninput=e=>{inbox.search(e.target.value);draw()};
+function draw(){
+ get('strong').textContent=inbox.queue;
+ for(const b of root.querySelectorAll('[data-group]'))b.setAttribute('aria-pressed',inbox[b.dataset.group]===b.dataset.name);
+ const body=get('tbody');body.replaceChildren();
+ for(const t of inbox.visible){
+  const tr=body.insertRow(),title=tr.insertCell();
+  title.textContent=t.title;
+  const number=document.createElement('small');number.textContent='#'+t.id;title.append(number);
+  tr.insertCell().textContent=t.requester;
+  for(const label of [t.status,t.priority]){
+   const pill=document.createElement('span');pill.dataset.pill=label;pill.textContent=label;tr.insertCell().append(pill)
+  }
+  tr.insertCell().textContent=t.updated
+ }
+ get('.si-foot span').textContent=inbox.summary;
+ prevPage.disabled=!inbox.page;nextPage.disabled=(inbox.page+1)*inbox.size>=inbox.results.length
+}
+draw()
+}
+
+
+{
+ const menus=[...document.querySelectorAll('#menu .dm-list')];
+ function updateMenu(){
+  menus.forEach((menu,index)=>{
+   menu.hidden=index!==id('dmExample').selectedIndex;
+   menu.dataset.layout=id('dmLayout').value;
+   menu.dataset.size=id('dmSize').value
+  })
+ }
+ for(const control of ['dmExample','dmLayout','dmSize'])id(control).onchange=updateMenu;
+ for(const menu of menus){
+  const options=menu.querySelectorAll('button');
+  for(const option of options)option.onclick=()=>{
+   if(option.disabled)return;
+   for(const b of options)b.setAttribute('aria-pressed',b===option)
+  }
+ }
+ updateMenu()
+}
+
+
+{
+
+
+                     
+             
+                
+                
+                   
+ 
+                       
+                
+                      
+                     
+ 
+
+function sampleBoard()                {
+  return [
+    {title:'To do',description:'Ready to start',cards:[
+      {id:'01',title:'Map the onboarding flow',owner:'Asha Rao',progress:0},
+      {id:'02',title:'Plan usability interviews',owner:'Jon Lee',progress:10},
+      {id:'03',title:'Review pricing copy',owner:'Mia Chen',progress:0}
+    ]},
+    {title:'In progress',description:'Currently being worked on',cards:[
+      {id:'04',title:'Build the project dashboard',owner:'Mia Chen',progress:65},
+      {id:'05',title:'Refine search filters',owner:'Jon Lee',progress:40}
+    ]},
+    {title:'Done',description:'Completed and reviewed',cards:[
+      {id:'06',title:'Publish design tokens',owner:'Asha Rao',progress:100},
+      {id:'07',title:'Test keyboard navigation',owner:'Sam Patel',progress:100}
+    ]}
+  ];
+}
+
+// Index -1 denotes the column itself. A missing destination index appends a card.
+function moveBoard(board               , from        , index        ,
+                          to        , position         )                {
+  if (!board[from] || !board[to]) return board;
+  const copy = board.slice();
+  if (index === -1) {
+    if (from === to) return board;
+    copy.splice(to, 0, ...copy.splice(from, 1));
+    return copy;
+  }
+  if (!board[from].cards[index]) return board;
+  copy[from] = {...board[from], cards: board[from].cards.slice()};
+  if (to !== from) copy[to] = {...board[to], cards: board[to].cards.slice()};
+  const [card] = copy[from].cards.splice(index, 1);
+  const dest = copy[to].cards;
+  dest.splice(position ?? dest.length, 0, card);
+  return copy;
+}
+
+
+const board=$('.kb-board');
+let columns=sampleBoard(),drag=null;
+function finish(){
+ drag=null;
+ for(const el of board.children)el.classList.remove('kb-over')
+}
+function renderBoard(){
+ board.replaceChildren();
+ const create=(parent,tag,cls,text)=>{
+  const el=document.createElement(tag);el.className=cls;
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);return el
+ };
+ function enable(el,c,i,label,parent){
+  el.draggable=true;
+  el.ondragstart=e=>{
+   drag=[c,i];e.dataTransfer.setData('text/plain',label)
+  };
+  el.ondragend=finish;
+  const select=create(parent,'select','');
+  select.setAttribute('aria-label','Move '+label);
+  columns.forEach((col,j)=>select.add(new Option(i===-1?String(j+1):col.title,String(j))));
+  select.value=String(c);
+  select.onchange=()=>{
+   const dest=+select.value;
+   columns=moveBoard(columns,c,i,dest);
+   renderBoard();
+   const options=board.children[dest].querySelectorAll('select');
+   options[i===-1?0:options.length-1].focus()
+  }
+ }
+ function drop(e,c,i){
+  if(!drag)return;
+  e.preventDefault();e.stopPropagation();
+  columns=moveBoard(columns,drag[0],drag[1],c,i);
+  finish();renderBoard()
+ }
+ columns.forEach((col,c)=>{
+  const frame=create(board,'div','kb-column');
+  frame.ondragover=e=>{
+   if(!drag)return;
+   e.preventDefault();
+   for(const el of board.children)el.classList.toggle('kb-over',el===frame)
+  };
+  frame.ondrop=e=>drop(e,c);
+  const head=create(frame,'div','kb-head'),title=create(head,'div','kb-title',col.title);
+  create(title,'span','',col.cards.length);
+  enable(head,c,-1,'column '+col.title,title);
+  create(head,'div','kb-desc',col.description);
+  if(!col.cards.length)create(frame,'div','kb-empty','Drop a card here');
+  col.cards.forEach((card,i)=>{
+   const item=create(frame,'div','kb-card');
+   item.ondrop=e=>drop(e,c,i);
+   create(item,'div','kb-title',card.title);
+   const meter=create(item,'div','kb-progress'),bar=create(meter,'progress','');
+   bar.max=100;bar.value=card.progress;bar.setAttribute('aria-label',card.title);
+   meter.append(card.progress+'%');
+   const meta=create(item,'div','kb-meta');
+   const avatar=create(meta,'span','',card.owner.split(' ').map(w=>w[0]).join(''));
+   avatar.title=card.owner;avatar.setAttribute('aria-label',card.owner);
+   enable(item,c,i,card.title,meta)
+  })
+ })
+}
+id('kbReset').onclick=()=>{finish();columns=sampleBoard();renderBoard()};
+renderBoard()
+}
+
+const components=[
+ {key:'morph-progress',number:'001',name:'Morph Stepped Progress'},
+ {key:'chip-tabs',number:'002',name:'Chip Tabs'},
+ {"key":"slide-in-notifications","name":"Slide-In Notifications","number":"003","category":"notifications"},
+ {"key":"shuffle-sort-table","name":"Shuffle Sort Table","number":"004","category":"tables"},
+ {"key":"slider-toggle","name":"Slider Toggle","number":"005","category":"toggles"},
+ {key:"support-inbox",name:"Support Inbox",number:"006",category:"Templates"},
+ {key:"menu",name:"Menu",number:"007",category:"Navigation"},
+ {key:"kanban",name:"Kanban Stacked Frame",number:"008",category:"Boards"}
+];
+let current='kanban',filter='saved';
+const storageKey='vault.componentPrefs';
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey)||'{}');
+ for(const c of components){
+  const pref=data?.[c.key];
+  c.fav=pref?.fav===true;
+  c.mark=typeof pref?.mark==='string'?pref.mark.trim().slice(0,48):'';
+ }
+}catch{id('storageWarning').hidden=false}
+const selectedComponent=()=>components.find(c=>c.key===current);
+function listComponents(refresh=false){
+ const groups={saved:components,fav:components.filter(c=>c.fav),mark:components.filter(c=>c.mark)};
+ for(const key of Object.keys(groups)){
+  id(key+'Count').textContent=groups[key].length;
+  id(key).classList.toggle('active',key===filter);
+  id(key).setAttribute('aria-pressed',key===filter);
+ }
+ const visible=groups[filter],catalog=id('catalog');
+ const previous=current;
+ if(visible.length&&!visible.includes(selectedComponent()))current=visible[0].key;
+ catalog.replaceChildren();
+ for(const c of visible){
+  const btn=document.createElement('button'),num=document.createElement('small'),name=document.createElement('span');
+  num.textContent=c.number;name.textContent=c.name;
+  if(c.mark){
+   const tag=document.createElement('em');tag.textContent=c.mark;name.append(tag)
+  }
+  btn.append(num,name);
+  if(c.fav)btn.append(id('star').querySelector('svg').cloneNode(true));
+  if(c.key===current){btn.className='active';btn.setAttribute('aria-current','true')}
+  btn.onclick=()=>{current=c.key;listComponents(true);catalog.querySelector('[aria-current]').focus()};
+  catalog.append(btn)
+ }
+ id('detail').hidden=!visible.length;
+ id('empty').hidden=!!visible.length;
+ if(!visible.length){
+  id('emptyTitle').textContent=filter==='fav'?'No favourites yet':'No marked components yet';
+  id('hint').textContent=filter==='fav'?'Select Favourite on a component to find it here.':'Select Mark on a component and give it a label to find it here.';
+  return
+ }
+ const c=selectedComponent();
+ id('star').setAttribute('aria-pressed',!!c.fav);
+ id('markEdit').classList.toggle('marked',!!c.mark);
+ $('#markEdit span').textContent=c.mark?'Edit mark':'Mark';
+ id('markName').hidden=!c.mark;
+ id('markName').textContent=c.mark?'Mark · '+c.mark:'';
+ if(refresh||previous!==current)show()
+}
+function savePrefs(){
+ try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(components.map(c=>[c.key,{fav:!!c.fav,mark:c.mark||''}]))));id('storageWarning').hidden=true}
+ catch{id('storageWarning').hidden=false}
+ listComponents()
+}
+for(const key of ['saved','fav','mark'])id(key).onclick=()=>{filter=key;listComponents(true)};
+id('back').onclick=()=>id('saved').click();
+id('star').onclick=()=>{const c=selectedComponent();c.fav=!c.fav;savePrefs()};
+id('markEdit').onclick=()=>{
+ const c=selectedComponent();
+ id('markText').value=c.mark||'';
+ id('clearMark').hidden=!c.mark;
+ id('editor').showModal();id('markText').select()
+};
+id('cancelMark').onclick=()=>id('editor').close();
+function setMark(value){selectedComponent().mark=value;id('editor').close();savePrefs()}
+id('clearMark').onclick=()=>setMark('');
+id('markForm').onsubmit=e=>{
+ e.preventDefault();
+ const value=id('markText').value.trim();
+ if(value)setMark(value);
+ else{id('markText').value='';id('markText').reportValidity()}
+};
+listComponents(true);
+let links=[];
+function merge(items){for(let item of items){try{let u=new URL(item.url);if(['https:','http:'].includes(u.protocol)&&typeof item.name==='string'&&item.name.trim()&&!links.some(x=>x.url===u.href))links.push({name:item.name,url:u.href})}catch{}}}
+try{merge(JSON.parse(localStorage.getItem('vault.links')||'[]'))}catch{}
+function render(){
+ let list=id('list');list.replaceChildren();
+ for(let item of links.filter(x=>(x.name+' '+x.url).toLowerCase().includes(id('search').value.toLowerCase()))){
+ let d=document.createElement('div'),a=document.createElement('a'),r=document.createElement('button');d.className='line';a.href=item.url;a.textContent=item.name+' ↗';a.target='_blank';a.rel='noopener noreferrer';r.className='push';r.textContent='Remove';r.onclick=()=>{links=links.filter(x=>x!==item);persist()};d.append(a,r);list.append(d)}
+ if(!list.children.length){let p=document.createElement('small');p.className='line';p.textContent=links.length?'No matches':'Save your next component idea here. Export a backup before moving this file.';list.append(p)}
+}
+function persist(){render();try{localStorage.setItem('vault.links',JSON.stringify(links))}catch{id('msg').textContent='Storage unavailable. Export to keep your references.'}}
+$('#queue + section form').onsubmit=e=>{e.preventDefault();let old=links.length;merge([{name:id('name').value,url:id('url').value}]);if(old===links.length){id('msg').textContent='Use a unique HTTP or HTTPS link and a name.';return}id('msg').textContent='';e.target.reset();id('search').value='';persist()};
+id('search').oninput=render;render();id('export').onclick=()=>save('references.json',JSON.stringify(links,null,2));id('import').onclick=()=>id('json').click();id('json').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw Error();merge(data);persist()}catch{id('msg').textContent='Choose a valid references JSON array.'}e.target.value=''};
+</script></html>

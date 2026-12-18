@@ -1,0 +1,21 @@
+<div class="mp">
+  <div class="mp-row" role="progressbar" [attr.aria-label]="label()"
+       aria-valuemin="0" [attr.aria-valuemax]="count()" [attr.aria-valuenow]="value()">
+    @for (i of indices(); track i) {
+      <span class="mp-dot" [class.done]="i < value()">
+        <span>{{ i + 1 }}</span>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4.5 10.5 8.5 14.5 16 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      @if (!$last) { <span class="mp-bar" [class.done]="i < value()"></span> }
+    }
+  </div>
+  <ng-content />
+  @if (showControls()) {
+    <div class="mp-actions">
+      <button type="button" (click)="back()" [disabled]="value() === 0">Prev</button>
+      <button type="button" (click)="advance()">{{ value() === count() ? 'Reset' : 'Next' }}</button>
+    </div>
+  }
+</div>

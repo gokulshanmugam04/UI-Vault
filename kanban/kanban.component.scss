@@ -1,0 +1,27 @@
+.kb-board {
+  display:flex; gap:14px; overflow:auto; padding:5px 5px 16px; align-items:stretch;
+  color:var(--kb-ink,#18181b); font:14px/1.45 system-ui,sans-serif;
+  --edge:var(--kb-border,#e4e4e7); --secondary:var(--kb-muted,#62626c);
+}
+.kb-column {
+  flex:1 0 228px; padding:6px; border-radius:17px; background:var(--kb-frame,#f4f4f5);
+  border:1px solid var(--edge); min-width:0; box-sizing:border-box;
+}
+.kb-column.kb-over { outline:2px solid #818cf8 }
+.kb-head { padding:8px 9px 12px; cursor:grab }
+.kb-title,.kb-progress,.kb-meta { display:flex; gap:8px; align-items:center }
+.kb-title { font-weight:600; letter-spacing:-.25px; overflow-wrap:anywhere }
+.kb-title span { font-size:11px; border-radius:7px; padding:1px 6px; background:var(--kb-paper,#fff); border:1px solid var(--edge) }
+.kb-desc,.kb-progress,.kb-empty { font-size:12px; color:var(--secondary) }
+.kb-desc { margin-top:4px }
+.kb-card { background:var(--kb-paper,#fff); border-radius:12px; padding:15px; border:1px solid var(--edge); cursor:grab; box-shadow:0 1px 2px #18181b09 }
+.kb-card+.kb-card { margin-top:6px }
+.kb-card:hover { border-color:#a1a1aa }
+.kb-progress { margin:14px 0; font-variant-numeric:tabular-nums }
+.kb-board progress { appearance:none; border:0; flex:1; width:0; height:5px; border-radius:8px; background:var(--edge); overflow:hidden }
+.kb-board progress::-webkit-progress-bar { background:var(--edge) }
+.kb-board progress::-webkit-progress-value { background:var(--kb-accent,currentColor); border-radius:8px }
+.kb-board progress::-moz-progress-bar { background:var(--kb-accent,currentColor) }
+.kb-meta span { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; font-size:10px; font-weight:650; background:#e0e7ff; color:#3730a3 }
+.kb-board select { margin-left:auto; background:var(--kb-paper,#fff); color:var(--secondary); font:500 11px system-ui; cursor:pointer; border:1px solid var(--edge); padding:4px; border-radius:6px; max-width:70% }
+.kb-empty { padding:28px 4px; border:1px dashed var(--edge); text-align:center; border-radius:12px }

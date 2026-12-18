@@ -1,0 +1,24 @@
+.st-toggle {
+  display:grid; grid-template-columns:1fr 1fr; position:relative; isolation:isolate;
+  width:min(230px,100%); padding:5px; box-sizing:border-box; margin:auto;
+  border-radius:40px; background:#e2e8f0; color:#475569;
+  transition:background .3s;
+}
+.st-toggle.st-dark { background:#334155; color:#d1d9e6 }
+.st-toggle::before {
+  content:""; position:absolute; inset:5px auto 5px 5px; width:calc(50% - 5px);
+  background:white; box-shadow:0 2px 6px #0f172a22; z-index:-1; border-radius:40px;
+  transition:transform .35s cubic-bezier(.22,1.18,.36,1),background .3s;
+}
+.st-toggle.st-dark::before { transform:translateX(100%); background:#0f172a }
+.st-toggle:dir(rtl)::before { right:5px; left:auto }
+.st-toggle.st-dark:dir(rtl)::before { transform:translateX(-100%) }
+.st-toggle button {
+  display:flex; align-items:center; justify-content:center; gap:7px; padding:12px 4px;
+  background:transparent; border:0; color:inherit; font:600 14px system-ui; cursor:pointer;
+  border-radius:40px;
+}
+.st-toggle svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round }
+.st-toggle button[aria-pressed=true] { color:#111827 }
+.st-toggle.st-dark button[aria-pressed=true] { color:white }
+@media(prefers-reduced-motion:reduce){.st-toggle,.st-toggle::before {transition:none}}

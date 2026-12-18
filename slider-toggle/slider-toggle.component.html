@@ -1,0 +1,10 @@
+<div class="st-toggle" role="group" aria-label="Theme" [class.st-dark]="dark()">
+  <button type="button" [attr.aria-pressed]="!dark()" (click)="dark.set(false)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+    Light
+  </button>
+  <button type="button" [attr.aria-pressed]="dark()" (click)="dark.set(true)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+    Dark
+  </button>
+</div>

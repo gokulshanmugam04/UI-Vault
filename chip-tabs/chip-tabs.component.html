@@ -1,0 +1,9 @@
+<div class="ct-scroll">
+  <div #group class="ct-group" role="radiogroup" [attr.aria-label]="label()">
+    @for (tab of tabs(); track $index) {
+      <button type="button" role="radio" [attr.aria-checked]="active() === $index"
+        [tabIndex]="active() === $index ? 0 : -1"
+        (click)="selected.set($index)" (keydown)="navigate($event, $index)">{{ tab }}</button>
+    }
+  </div>
+</div>

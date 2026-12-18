@@ -1,0 +1,51 @@
+<div class="si" [class.si-night]="dark">
+  <div class="si-layout">
+    <div class="si-rail">
+      @for (q of queues; track q) {
+        <button type="button" [attr.aria-pressed]="queue===q" (click)="choose(q)">
+          {{ q }} @if (q!=='Closed') { <span>{{ count(q) }}</span> }
+        </button>
+      }
+      <div class="si-label">Tags</div>
+      @for (tag of tags; track tag) {
+        <button type="button" [attr.aria-pressed]="queue===tag" (click)="choose(tag)">
+          <span [attr.data-dot]="tag"></span>{{ tag }}
+        </button>
+      }
+    </div>
+    <div class="si-body">
+      <div class="si-head">
+        <div class="si-top"><strong>{{ queue }}</strong>
+          <input type="search" aria-label="Search tickets" placeholder="Search tickets…" [value]="query" (input)="search($any($event.target).value)">
+        </div>
+        <div class="si-filters">
+          @for (f of filters; track f) {
+            <button type="button" [attr.aria-pressed]="status===f" (click)="filter(f)">{{ f }}</button>
+          }
+        </div>
+      </div>
+      <div class="si-content">
+        <div class="si-box" role="region" tabindex="0" aria-label="Ticket list">
+          <table>
+            <thead><tr><th>Ticket</th><th>Requester</th><th>Status</th><th>Priority</th><th>Updated</th></tr></thead>
+            <tbody>
+              @for (t of visible; track t.id) {
+                <tr>
+                  <td>{{ t.title }}<small>#{{ t.id }}</small></td><td>{{ t.requester }}</td>
+                  <td><span [attr.data-pill]="t.status">{{ t.status }}</span></td>
+                  <td><span [attr.data-pill]="t.priority">{{ t.priority }}</span></td>
+                  <td>{{ t.updated }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="si-foot">
+          <span role="status">{{ summary }}</span>
+          <button type="button" aria-label="Previous page" [disabled]="page===0" (click)="page=page-1">‹</button>
+          <button type="button" aria-label="Next page" [disabled]="(page+1)*size>=results.length" (click)="page=page+1">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

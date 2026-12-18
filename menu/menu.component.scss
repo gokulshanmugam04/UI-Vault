@@ -1,0 +1,40 @@
+.dm-shell {
+  container-type:inline-size;
+  --dm-bg:#f1f1f1; --dm-fg:#18181b; --dm-hover:#0000000d;
+  font-family:system-ui,sans-serif;
+}
+.dm-shell.dm-night { --dm-bg:#191e24; --dm-fg:#e5e7eb; --dm-hover:#ffffff14 }
+.dm-list,.dm-list ul { padding:0; margin:0; list-style:none }
+.dm-list {
+  box-sizing:border-box; display:flex; flex-direction:column; align-items:stretch;
+  padding:8px; width:min(224px,100%); background:var(--dm-bg); color:var(--dm-fg);
+  border-radius:16px; margin:auto; font-size:14px;
+}
+.dm-list[data-size=xs] { font-size:11px }
+.dm-list[data-size=sm] { font-size:12px }
+.dm-list[data-size=lg] { font-size:16px }
+.dm-list[data-size=xl] { font-size:18px }
+.dm-list[data-layout=horizontal] { flex-direction:row; flex-wrap:wrap; width:fit-content; align-items:flex-start }
+@container (min-width:560px) {
+  .dm-list[data-layout=responsive] { flex-direction:row; flex-wrap:wrap; width:fit-content; align-items:flex-start }
+}
+.dm-list :is(button,summary) {
+  box-sizing:border-box; display:flex; gap:.65em; align-items:center; border:0;
+  background:transparent; width:100%; padding:.45em .9em; color:inherit;
+  border-radius:8px; font:inherit; line-height:1.45; text-align:start;
+  cursor:pointer; transition:background .15s; overflow-wrap:anywhere;
+}
+.dm-list summary::-webkit-details-marker { display:none }
+.dm-list summary::after {
+  content:""; width:.42em; height:.42em; border-right:2px solid; border-bottom:2px solid;
+  margin-inline-start:auto; transform:rotate(45deg); transition:transform .16s;
+}
+.dm-list details[open] summary::after { transform:rotate(225deg) }
+.dm-list ul { margin-inline-start:1.3em; padding-inline-start:.6em; border-inline-start:1px solid var(--dm-hover) }
+.dm-list svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }
+.dm-list span { margin-inline-start:auto; border:1px solid; border-radius:20px; padding:0 .6em; font-size:.82em }
+.dm-list :is(button:enabled,summary):hover { background:var(--dm-hover) }
+.dm-list button[aria-pressed=true],.dm-list button[aria-pressed=true]:hover { background:var(--dm-fg); color:var(--dm-bg) }
+.dm-list button:disabled { opacity:.42; cursor:not-allowed }
+.dm-list :focus-visible { outline:2px solid currentColor; outline-offset:1px }
+@media(prefers-reduced-motion:reduce) { .dm-list :is(button,summary),.dm-list summary::after { transition:none } }

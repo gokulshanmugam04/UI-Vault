@@ -1,0 +1,14 @@
+.ss-wrap { overflow:auto; border-radius:12px; border:1px solid #94a3b844; background:var(--ss-bg,white); color:var(--ss-color,#1e293b) }
+.ss-table { border-collapse:collapse; width:100%; font:500 14px system-ui; white-space:nowrap; text-align:left }
+.ss-table th { background:#94a3b816 }
+.ss-table :is(th,td) { padding:14px 16px; border-bottom:1px solid #94a3b82b }
+.ss-table button { font:600 13px system-ui; color:inherit; background:none; border:0; padding:4px 0; cursor:pointer }
+.ss-table th[aria-sort] button { color:var(--ss-active,#6241c8) }
+.ss-table th span { margin-left:4px }
+.ss-person { display:flex; align-items:center; gap:12px }
+.ss-person>span { display:grid; place-items:center; border-radius:50%; background:#e9e4ff; color:#5832ae; width:36px; height:36px; font-weight:700 }
+.ss-person small { display:block; font-weight:400; color:inherit; opacity:.74; margin-top:3px }
+.ss-state { font-size:12px; padding:5px 10px; border-radius:20px; background:#edf1f7; color:#475569 }
+.ss-state[data-status=online] { background:#d1fae5; color:#065f46 }
+.ss-state[data-status=pending] { background:#fff0c2; color:#854d0e }
+.ss-state::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; margin-right:6px; vertical-align:middle }
